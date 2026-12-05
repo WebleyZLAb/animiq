@@ -1,0 +1,1706 @@
+{
+  "verzija": "0.1",
+  "datum": "2026-12-02",
+  "pravila": "Vidi data/README.md: brzina = najveća pouzdano izmjerena u glavnom načinu kretanja; težina = gornji dio uobičajenog raspona odrasle životinje; dužina = od vrha nosa do vrha repa (ptice: kljun do repa); život = najduže u prirodi. procjena=true znači da pouzdan izvor nije nađen.",
+  "zivotinje": [
+    {
+      "id": "vidra",
+      "ime": {
+        "bs": "Vidra",
+        "en": "Eurasian otter"
+      },
+      "naucno_ime": "Lutra lutra",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 1,
+      "rijetkost": "epska",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [
+        "riba"
+      ],
+      "aktivnost": "sumrak",
+      "zona": "rijeka",
+      "potrebe_stanista": [
+        "kamenje_obala",
+        "vrbe"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 22,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 10
+        },
+        "duzina": {
+          "v": 1.2
+        },
+        "zivot": {
+          "v": 10
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Pod vodom može zadržati dah i do 4 minute, ali obično roni kraće od jedne minute.",
+          "en": "It can hold its breath underwater for up to 4 minutes, but most dives last under a minute.",
+          "izvor": "https://www.discoverwildlife.com/animal-facts/beaver-vs-otter-whats-the-difference"
+        },
+        {
+          "bs": "Na kopnu može trčati brže od 20 kilometara na sat.",
+          "en": "On land it can run faster than 20 kilometres per hour.",
+          "izvor": "https://iucnosgbull.org/Volume16/Green_1999.html"
+        },
+        {
+          "bs": "Mužjaci su do pola veći od ženki.",
+          "en": "Males can be up to half again as big as females.",
+          "izvor": "https://animaldiversity.org/accounts/Lutra_lutra/"
+        },
+        {
+          "bs": "Hrani se uglavnom ribom, pa joj treba čista rijeka puna ribe.",
+          "en": "It eats mostly fish, so it needs a clean river full of fish.",
+          "izvor": "https://en.wikipedia.org/wiki/Eurasian_otter"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "dabar",
+      "ime": {
+        "bs": "Dabar",
+        "en": "Eurasian beaver"
+      },
+      "naucno_ime": "Castor fiber",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 1,
+      "rijetkost": "rijetka",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [
+        "grancice"
+      ],
+      "aktivnost": "nocna",
+      "zona": "rijeka",
+      "potrebe_stanista": [
+        "vrbe",
+        "dabrova_brana"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 8,
+          "nacin": "plivanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 30
+        },
+        "duzina": {
+          "v": 1.3
+        },
+        "zivot": {
+          "v": 17
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Najveći je glodar u Evropi.",
+          "en": "It is the largest rodent in Europe.",
+          "izvor": "https://en.wikipedia.org/wiki/Eurasian_beaver"
+        },
+        {
+          "bs": "Gradi brane od granja i drveća koje sam obori zubima.",
+          "en": "It builds dams from branches and trees it fells with its teeth.",
+          "izvor": "https://mammal.org.uk/british-mammals/eurasian-beaver"
+        },
+        {
+          "bs": "Zubi su mu narandžasti i vrlo čvrsti — u caklini ima gvožđa koje ih štiti od trošenja.",
+          "en": "Its teeth are orange and very tough — iron in the enamel protects them from wear.",
+          "izvor": "https://www.chemistryworld.com/news/rodents-striking-orange-teeth-not-down-to-iron-rich-enamel-as-thought/4019428.article",
+          "napomena": "Istraživanje iz 2024: gvožđe čini zube čvrstim, ali NE daje narandžastu boju — ne tvrditi da je boja od gvožđa."
+        },
+        {
+          "bs": "U mnogim evropskim rijekama bio je skoro istrijebljen, a ljudi su ga vratili u prirodu.",
+          "en": "It almost disappeared from many European rivers, and people brought it back to the wild.",
+          "izvor": "https://www.discoverwildlife.com/animal-facts/mammals/facts-about-eurasian-beavers/"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "caplja",
+      "ime": {
+        "bs": "Siva čaplja",
+        "en": "Grey heron"
+      },
+      "naucno_ime": "Ardea cinerea",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 1,
+      "rijetkost": "obicna",
+      "klasa": "ptica",
+      "ishrana": "mesojed",
+      "hrana": [
+        "riba",
+        "zaba"
+      ],
+      "aktivnost": "dnevna",
+      "zona": "rijeka",
+      "potrebe_stanista": [
+        "trska"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 40,
+          "nacin": "let",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 2
+        },
+        "duzina": {
+          "v": 0.95
+        },
+        "zivot": {
+          "v": 23
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Raspon krila joj je skoro 2 metra.",
+          "en": "Its wingspan is almost 2 metres.",
+          "izvor": "https://en.wikipedia.org/wiki/Grey_heron"
+        },
+        {
+          "bs": "Dok leti, savije vrat u obliku slova S.",
+          "en": "In flight it folds its neck into an S shape.",
+          "izvor": "https://en.wikipedia.org/wiki/Grey_heron"
+        },
+        {
+          "bs": "Satima stoji nepomično u plićaku i čeka ribu.",
+          "en": "It stands still in shallow water for hours, waiting for fish.",
+          "izvor": "https://www.wildlifetrusts.org/node/219"
+        },
+        {
+          "bs": "Gnijezdi se u grupama, visoko na drveću.",
+          "en": "It nests in groups, high up in trees.",
+          "izvor": "https://www.bto.org/sites/default/files/heronries_census_-_species_guide_-_final_2018-04-12.pdf"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "ris",
+      "ime": {
+        "bs": "Ris",
+        "en": "Eurasian lynx"
+      },
+      "naucno_ime": "Lynx lynx",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 2,
+      "rijetkost": "epska",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [
+        "srna_plijen"
+      ],
+      "aktivnost": "sumrak",
+      "zona": "planina",
+      "potrebe_stanista": [
+        "pecina",
+        "borovi"
+      ],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Balkanski ris je kritično ugrožen — u prirodi ih je ostalo vrlo malo, manje od 50 odraslih.",
+          "en": "The Balkan lynx is critically endangered — fewer than 50 adults are left in the wild."
+        },
+        "izvor": "https://en.wikipedia.org/wiki/Balkan_lynx"
+      },
+      "statovi": {
+        "brzina": {
+          "v": 48,
+          "nacin": "trcanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 30
+        },
+        "duzina": {
+          "v": 1.4
+        },
+        "zivot": {
+          "v": 17
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Najveća je divlja mačka u Evropi.",
+          "en": "It is the largest wild cat in Europe.",
+          "izvor": "https://www.ifaw.org/international/animals/lynx"
+        },
+        {
+          "bs": "Na vrhovima ušiju ima crne čuperke.",
+          "en": "It has black tufts on the tips of its ears.",
+          "izvor": "https://www.britannica.com/animal/lynx-mammal/Eurasian-lynx"
+        },
+        {
+          "bs": "Ima kratak rep sa crnim vrhom.",
+          "en": "It has a short tail with a black tip.",
+          "izvor": "https://www.britannica.com/animal/lynx-mammal/Eurasian-lynx"
+        },
+        {
+          "bs": "Ima duge noge i velika stopala.",
+          "en": "It has long legs and large feet.",
+          "izvor": "https://wildcatconservation.org/wild-cats/eurasia/eurasian-lynx"
+        },
+        {
+          "bs": "Lovi srne i jelene, ali i zečeve i ptice.",
+          "en": "It hunts roe deer and red deer, but also hares and birds.",
+          "izvor": "https://www.ifaw.org/international/animals/lynx"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "divokoza",
+      "ime": {
+        "bs": "Divokoza",
+        "en": "Chamois"
+      },
+      "naucno_ime": "Rupicapra rupicapra",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 2,
+      "rijetkost": "rijetka",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [
+        "trava"
+      ],
+      "aktivnost": "dnevna",
+      "zona": "planina",
+      "potrebe_stanista": [
+        "litica",
+        "planinska_livada"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 50,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 50
+        },
+        "duzina": {
+          "v": 1.3
+        },
+        "zivot": {
+          "v": 22
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Može skočiti 2 metra uvis i 6 metara u daljinu.",
+          "en": "It can jump 2 metres high and 6 metres far.",
+          "izvor": "https://en.wikipedia.org/wiki/Chamois"
+        },
+        {
+          "bs": "I mužjaci i ženke imaju rogove savijene unazad kao kuka.",
+          "en": "Both males and females have horns that curve back like a hook.",
+          "izvor": "https://www.britannica.com/animal/chamois-genus-of-mammals"
+        },
+        {
+          "bs": "Zimi joj krzno postane mnogo tamnije.",
+          "en": "In winter its coat turns much darker.",
+          "izvor": "https://www.britannica.com/animal/chamois-genus-of-mammals"
+        },
+        {
+          "bs": "Odlično se penje po strmim stijenama.",
+          "en": "It is an excellent climber on steep rocks.",
+          "izvor": "https://www.animaldiversity.org/accounts/Rupicapra_rupicapra/"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "orao",
+      "ime": {
+        "bs": "Suri orao",
+        "en": "Golden eagle"
+      },
+      "naucno_ime": "Aquila chrysaetos",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 2,
+      "rijetkost": "epska",
+      "klasa": "ptica",
+      "ishrana": "mesojed",
+      "hrana": [
+        "zec"
+      ],
+      "aktivnost": "dnevna",
+      "zona": "planina",
+      "potrebe_stanista": [
+        "litica",
+        "gnijezdo_litica"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 240,
+          "nacin": "obrusavanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 6
+        },
+        "duzina": {
+          "v": 0.9
+        },
+        "zivot": {
+          "v": 32
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Kad se obrušava na plijen, brži je od 240 kilometara na sat.",
+          "en": "When it dives at prey, it is faster than 240 kilometres per hour.",
+          "izvor": "https://www.nps.gov/bica/learn/nature/golden-eagle.htm"
+        },
+        {
+          "bs": "Raspon krila mu je veći od 2 metra.",
+          "en": "Its wingspan is more than 2 metres.",
+          "izvor": "https://animaldiversity.org/accounts/Aquila_chrysaetos"
+        },
+        {
+          "bs": "Ženke su veće i teže od mužjaka.",
+          "en": "Females are bigger and heavier than males.",
+          "izvor": "https://animaldiversity.org/accounts/Aquila_chrysaetos"
+        },
+        {
+          "bs": "U prirodi može doživjeti više od 30 godina.",
+          "en": "In the wild it can live more than 30 years.",
+          "izvor": "https://animaldiversity.org/accounts/Aquila_chrysaetos"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "medvjed",
+      "ime": {
+        "bs": "Mrki medvjed",
+        "en": "Brown bear"
+      },
+      "naucno_ime": "Ursus arctos",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 3,
+      "rijetkost": "legendarna",
+      "klasa": "sisar",
+      "ishrana": "svastojed",
+      "hrana": [
+        "maline",
+        "riba"
+      ],
+      "aktivnost": "razlicito",
+      "zona": "suma",
+      "potrebe_stanista": [
+        "malinjak",
+        "bukova_suma"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 50,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 300
+        },
+        "duzina": {
+          "v": 2.3
+        },
+        "zivot": {
+          "v": 30
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Iako je ogroman, na kratko može trčati brže od 50 kilometara na sat.",
+          "en": "Although it is huge, it can briefly run faster than 50 kilometres per hour.",
+          "izvor": "https://www.pairidaiza.eu/en/les-mondes/la-derniere-frontiere/lours-brun"
+        },
+        {
+          "bs": "Jede i biljke i meso — voli bobice, maline, korijenje, ali i ribu.",
+          "en": "It eats both plants and meat — berries, raspberries, roots and also fish.",
+          "izvor": "https://en.wikipedia.org/wiki/Dietary_biology_of_the_brown_bear"
+        },
+        {
+          "bs": "Zimu provodi u brlogu bez jela i za to vrijeme izgubi dio težine.",
+          "en": "It spends the winter in a den without eating and loses some weight.",
+          "izvor": "https://www.ifaw.org/uk/animals/brown-bears"
+        },
+        {
+          "bs": "Najteži je u kasnu jesen, kad se ugoji za zimu.",
+          "en": "It is heaviest in late autumn, when it has fattened up for winter.",
+          "izvor": "https://wikipedia.com/wiki/Ursus_arctos_arctos"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "vuk",
+      "ime": {
+        "bs": "Sivi vuk",
+        "en": "Grey wolf"
+      },
+      "naucno_ime": "Canis lupus",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 3,
+      "rijetkost": "rijetka",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [
+        "srna_plijen"
+      ],
+      "aktivnost": "razlicito",
+      "zona": "suma",
+      "potrebe_stanista": [
+        "jazbina"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 60,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 45
+        },
+        "duzina": {
+          "v": 1.8
+        },
+        "zivot": {
+          "v": 13
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Zavija da bi dozvao svoj čopor i javio drugima da je to njegova teritorija — ne zavija na Mjesec.",
+          "en": "It howls to call its pack and to tell others the territory is taken — not at the Moon.",
+          "izvor": "https://www.ifaw.org/international/journal/grey-wolf-facts"
+        },
+        {
+          "bs": "Živi i lovi u porodičnoj grupi koja se zove čopor.",
+          "en": "It lives and hunts in a family group called a pack.",
+          "izvor": "https://www.nationalgeographic.com/animals/mammals/facts/gray-wolf"
+        },
+        {
+          "bs": "U potrazi za plijenom vukovi pređu i više od 30 kilometara za jedan dan.",
+          "en": "Searching for prey, wolves can travel more than 30 kilometres in a single day.",
+          "izvor": "https://www.nps.gov/lacl/learn/wolf-research.htm"
+        },
+        {
+          "bs": "Psi potiču od drevnih sivih vukova.",
+          "en": "Dogs descend from ancient grey wolves.",
+          "izvor": "https://www.amnh.org/explore/news-blogs/wolfy-dogs"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "srna",
+      "ime": {
+        "bs": "Srna",
+        "en": "Roe deer"
+      },
+      "naucno_ime": "Capreolus capreolus",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "prica",
+      "epizoda": 3,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [
+        "lisce"
+      ],
+      "aktivnost": "sumrak",
+      "zona": "suma",
+      "potrebe_stanista": [
+        "proplanak",
+        "bukova_suma"
+      ],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 60,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 30
+        },
+        "duzina": {
+          "v": 1.3
+        },
+        "zivot": {
+          "v": 16
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Kad se uplaši, laje skoro kao pas.",
+          "en": "When it is scared, it barks almost like a dog.",
+          "izvor": "https://www.wildlifeonline.me.uk/animals/species/roe-deer"
+        },
+        {
+          "bs": "Kad bježi, pokaže bijelu mrlju na zadnjici kao znak upozorenja drugima.",
+          "en": "When it runs away, it flashes a white rump patch to warn others.",
+          "izvor": "https://www.wildlifeonline.me.uk/animals/species/roe-deer"
+        },
+        {
+          "bs": "Najaktivnija je u zoru i u sumrak.",
+          "en": "It is most active at dawn and dusk.",
+          "izvor": "https://en.wikipedia.org/wiki/Roe_deer"
+        },
+        {
+          "bs": "Voli rubove šuma, gdje ima i zaklona i hrane.",
+          "en": "It likes forest edges, where there is both shelter and food.",
+          "izvor": "https://en.wikipedia.org/wiki/Roe_deer"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "lisica",
+      "ime": {
+        "bs": "Lisica",
+        "en": "Red fox"
+      },
+      "naucno_ime": "Vulpes vulpes",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "svastojed",
+      "hrana": [
+        "mis"
+      ],
+      "aktivnost": "nocna",
+      "zona": "suma",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 48,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 8
+        },
+        "duzina": {
+          "v": 1.2
+        },
+        "zivot": {
+          "v": 12
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Rep joj čini skoro polovinu dužine tijela.",
+          "en": "Its tail can make up almost half of its body length.",
+          "izvor": "https://mammal.org.uk/british-mammals/red-fox"
+        },
+        {
+          "bs": "Može preskočiti prepreku visoku 2 metra.",
+          "en": "It can leap over obstacles 2 metres high.",
+          "izvor": "https://animaldiversity.org/accounts/Vulpes_vulpes"
+        },
+        {
+          "bs": "Mužjaci su malo veći od ženki.",
+          "en": "Males are slightly bigger than females.",
+          "izvor": "https://mammal.org.uk/british-mammals/red-fox"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "jez",
+      "ime": {
+        "bs": "Jež",
+        "en": "European hedgehog"
+      },
+      "naucno_ime": "Erinaceus europaeus",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [
+        "insekti"
+      ],
+      "aktivnost": "nocna",
+      "zona": "suma",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 6,
+          "nacin": "trcanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 1.2
+        },
+        "duzina": {
+          "v": 0.3
+        },
+        "zivot": {
+          "v": 6
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Na leđima ima oko 5.000 do 6.000 bodlji.",
+          "en": "It has about 5,000 to 6,000 spines on its back.",
+          "izvor": "https://www.animaldiversity.org/accounts/Erinaceus_europaeus/"
+        },
+        {
+          "bs": "Bodlje su mu šuplje, pa su lagane.",
+          "en": "Its spines are hollow, which makes them light.",
+          "izvor": "https://www.animaldiversity.org/accounts/Erinaceus_europaeus/"
+        },
+        {
+          "bs": "Zimi spava zimskim snom, a tijelo mu se jako ohladi.",
+          "en": "In winter it hibernates and its body gets very cold.",
+          "izvor": "https://en.wikipedia.org/wiki/Erinaceus"
+        },
+        {
+          "bs": "Tokom zime se bar jednom probudi da premjesti gnijezdo.",
+          "en": "It usually wakes up at least once during winter to move its nest.",
+          "izvor": "https://en.wikipedia.org/wiki/Erinaceus"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "divlja_svinja",
+      "ime": {
+        "bs": "Divlja svinja",
+        "en": "Wild boar"
+      },
+      "naucno_ime": "Sus scrofa",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "svastojed",
+      "hrana": [
+        "zir"
+      ],
+      "aktivnost": "nocna",
+      "zona": "suma",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 48,
+          "nacin": "trcanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 120
+        },
+        "duzina": {
+          "v": 2.0
+        },
+        "zivot": {
+          "v": 15
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Jede korijenje, sjemenke, orašaste plodove, ali i bube i crve.",
+          "en": "It eats roots, seeds, nuts, and also bugs and worms.",
+          "izvor": "https://www.discoverwildlife.com/animal-facts/mammals/wild-boar-facts"
+        },
+        {
+          "bs": "Mladunci imaju svijetle pruge koje im pomažu da se sakriju.",
+          "en": "Piglets have light stripes that help them hide.",
+          "izvor": "https://www.nationalgeographic.com/animals/mammals/facts/wild-boar"
+        },
+        {
+          "bs": "Nema žlijezde za znojenje, pa se valja u blatu da se ohladi.",
+          "en": "It has no sweat glands, so it rolls in mud to cool down.",
+          "izvor": "https://www.discoverwildlife.com/animal-facts/mammals/wild-boar-facts"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "puh",
+      "ime": {
+        "bs": "Sivi puh",
+        "en": "Edible dormouse"
+      },
+      "naucno_ime": "Glis glis",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [
+        "ljesnik"
+      ],
+      "aktivnost": "nocna",
+      "zona": "suma",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 8,
+          "nacin": "trcanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 0.3
+        },
+        "duzina": {
+          "v": 0.3
+        },
+        "zivot": {
+          "v": 12
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Najveći je od svih puhova.",
+          "en": "It is the largest of all dormice.",
+          "izvor": "https://www.britannica.com/animal/dormouse"
+        },
+        {
+          "bs": "Prije zimskog sna se toliko najede da skoro udvostruči težinu.",
+          "en": "Before hibernating it eats so much that it almost doubles its weight.",
+          "izvor": "https://en.wikipedia.org/wiki/European_edible_dormouse"
+        },
+        {
+          "bs": "Najviše voli bukvicu i lješnike.",
+          "en": "Its favourite foods are beechnuts and hazelnuts.",
+          "izvor": "https://www.wildlifeonline.me.uk/animals/species/edible-dormouse"
+        },
+        {
+          "bs": "Zimski san mu traje oko osam mjeseci, a nekad i duže — odatle izreka spava kao puh.",
+          "en": "It hibernates for about eight months, sometimes longer — hence the saying \"sleeps like a dormouse\".",
+          "izvor": "https://www.frontiersin.org/articles/10.3389/fphys.2020.00423"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "jelen",
+      "ime": {
+        "bs": "Obični jelen",
+        "en": "Red deer"
+      },
+      "naucno_ime": "Cervus elaphus",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [
+        "trava"
+      ],
+      "aktivnost": "sumrak",
+      "zona": "suma",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 60,
+          "nacin": "trcanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 190
+        },
+        "duzina": {
+          "v": 2.1
+        },
+        "zivot": {
+          "v": 20
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Rogove imaju samo mužjaci — jeleni. Ženka se zove košuta.",
+          "en": "Only males, called stags, have antlers. Females are called hinds.",
+          "izvor": "https://mammal.org.uk/british-mammals/red-deer"
+        },
+        {
+          "bs": "Rogovi mu svake godine otpadnu i ponovo izrastu.",
+          "en": "Its antlers fall off and grow back every year.",
+          "izvor": "https://www.wildlifeonline.me.uk/animals/article/red-deer-antlers"
+        },
+        {
+          "bs": "Novi rogovi rastu i do 2,5 centimetra dnevno.",
+          "en": "New antlers can grow up to 2.5 centimetres a day.",
+          "izvor": "https://www.wildlifeonline.me.uk/animals/article/red-deer-antlers"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "kornjaca",
+      "ime": {
+        "bs": "Kopnena kornjača",
+        "en": "Hermann's tortoise"
+      },
+      "naucno_ime": "Testudo hermanni",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "gmizavac",
+      "ishrana": "biljojed",
+      "hrana": [
+        "lisce"
+      ],
+      "aktivnost": "dnevna",
+      "zona": "suma",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false,
+        "napomena": {
+          "bs": "Status provjeriti.",
+          "en": "Check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 0.5,
+          "nacin": "hodanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 3
+        },
+        "duzina": {
+          "v": 0.2
+        },
+        "zivot": {
+          "v": 50,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Može doživjeti više od 50 godina.",
+          "en": "It can live for more than 50 years.",
+          "izvor": "https://en.wikipedia.org/wiki/Hermann%27s_tortoise"
+        },
+        {
+          "bs": "U kasnu jesen se zakopa u zemlju i spava zimskim snom.",
+          "en": "In late autumn it buries itself in the ground and hibernates.",
+          "izvor": "https://palmitospark.es/en/especies/reptiles-en/hermanns-tortoise/"
+        },
+        {
+          "bs": "Ženke su malo veće od mužjaka.",
+          "en": "Females are slightly larger than males.",
+          "izvor": "https://lafeber.com/vet/basic-information-sheet-hermanns-tortoise/"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "buljina",
+      "ime": {
+        "bs": "Buljina",
+        "en": "Eurasian eagle-owl"
+      },
+      "naucno_ime": "Bubo bubo",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "rijetka",
+      "klasa": "ptica",
+      "ishrana": "mesojed",
+      "hrana": [
+        "mis",
+        "zec"
+      ],
+      "aktivnost": "nocna",
+      "zona": "planina",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 50,
+          "nacin": "let",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 4
+        },
+        "duzina": {
+          "v": 0.75
+        },
+        "zivot": {
+          "v": 20
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Jedna je od najvećih sova na svijetu.",
+          "en": "It is one of the largest owls in the world.",
+          "izvor": "https://en.wikipedia.org/wiki/Eurasian_eagle-owl"
+        },
+        {
+          "bs": "Ženke su veće i teže od mužjaka.",
+          "en": "Females are bigger and heavier than males.",
+          "izvor": "https://en.wikipedia.org/wiki/Eurasian_eagle-owl"
+        },
+        {
+          "bs": "Raspon krila joj je do skoro 1,9 metara.",
+          "en": "Its wingspan can reach almost 1.9 metres.",
+          "izvor": "https://en.wikipedia.org/wiki/Eurasian_eagle-owl"
+        },
+        {
+          "bs": "Ono što izgleda kao uši na glavi su zapravo pera.",
+          "en": "What look like ears on its head are actually feathers.",
+          "izvor": "https://www.owlpages.com/owls/articles.php?a=7"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "poskok",
+      "ime": {
+        "bs": "Poskok",
+        "en": "Nose-horned viper"
+      },
+      "naucno_ime": "Vipera ammodytes",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "rijetka",
+      "klasa": "gmizavac",
+      "ishrana": "mesojed",
+      "hrana": [
+        "mis"
+      ],
+      "aktivnost": "razlicito",
+      "zona": "planina",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "bezbjednost": {
+        "bs": "Ako vidiš zmiju, ne diraj je — polako se skloni i javi odrasloj osobi.",
+        "en": "If you see a snake, do not touch it — move away slowly and tell an adult."
+      },
+      "statovi": {
+        "brzina": {
+          "v": 3,
+          "nacin": "puzanje",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 0.3,
+          "procjena": true
+        },
+        "duzina": {
+          "v": 0.9
+        },
+        "zivot": {
+          "v": 22,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Vjerovatno je najopasnija zmija u Evropi.",
+          "en": "It is probably the most dangerous snake in Europe.",
+          "izvor": "https://EN.wikipedia.com/wiki/Vipera_ammodytes"
+        },
+        {
+          "bs": "Na vrhu njuške ima mali rog.",
+          "en": "It has a small horn on the tip of its snout.",
+          "izvor": "https://EN.wikipedia.com/wiki/Vipera_ammodytes"
+        },
+        {
+          "bs": "Plašljiv je i ne ujeda ako ga niko ne dira.",
+          "en": "It is shy and does not bite unless disturbed.",
+          "izvor": "https://EN.wikipedia.com/wiki/Vipera_ammodytes"
+        },
+        {
+          "bs": "Voli suhe, kamenite padine.",
+          "en": "It likes dry, rocky hillsides.",
+          "izvor": "https://EN.wikipedia.com/wiki/Vipera_ammodytes"
+        },
+        {
+          "bs": "Od njegovog otrova pravi se lijek protiv ujeda zmija.",
+          "en": "Its venom is used to make medicine against snake bites.",
+          "izvor": "https://EN.wikipedia.com/wiki/Vipera_ammodytes"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "sup",
+      "ime": {
+        "bs": "Bjeloglavi sup",
+        "en": "Griffon vulture"
+      },
+      "naucno_ime": "Gyps fulvus",
+      "svijet": "zivotinjski",
+      "kontinent": "evropa",
+      "regija": "balkan",
+      "set": "skriveni",
+      "epizoda": null,
+      "rijetkost": "legendarna",
+      "klasa": "ptica",
+      "ishrana": "strvinar",
+      "hrana": [
+        "strvina"
+      ],
+      "aktivnost": "dnevna",
+      "zona": "planina",
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false,
+        "napomena": {
+          "bs": "Na Balkanu je zbog trovanja bio skoro istrijebljen; danas se čuva u rezervatima.",
+          "en": "In the Balkans it was nearly wiped out by poisoning; today it is protected in reserves."
+        },
+        "izvor": "https://en.wikipedia.com/wiki/Uvac_Special_Nature_Reserve"
+      },
+      "statovi": {
+        "brzina": {
+          "v": 70,
+          "nacin": "let",
+          "procjena": true
+        },
+        "tezina": {
+          "v": 11
+        },
+        "duzina": {
+          "v": 1.1
+        },
+        "zivot": {
+          "v": 25,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Raspon krila mu je do 2,8 metara.",
+          "en": "Its wingspan reaches up to 2.8 metres.",
+          "izvor": "https://en.wikipedia.org/wiki/Eurasian_griffon_vulture"
+        },
+        {
+          "bs": "Jedri na toplim strujama vazduha i skoro ne maše krilima.",
+          "en": "It soars on warm air currents and hardly flaps its wings.",
+          "izvor": "https://link.springer.com/article/10.1038/s41598-020-77342-1"
+        },
+        {
+          "bs": "Najveća kolonija na Balkanu je u kanjonu Uvca u Srbiji.",
+          "en": "The largest colony in the Balkans is in the Uvac canyon in Serbia.",
+          "izvor": "https://en.wikipedia.com/wiki/Uvac_Special_Nature_Reserve"
+        },
+        {
+          "bs": "Hrani se uginulim životinjama i tako čisti prirodu.",
+          "en": "It feeds on dead animals and so keeps nature clean.",
+          "izvor": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8345826"
+        },
+        {
+          "bs": "Supovi sa Uvca viđeni su u 18 zemalja, od Španije do Jemena.",
+          "en": "Vultures from Uvac have been seen in 18 countries, from Spain to Yemen.",
+          "izvor": "https://en.wikipedia.com/wiki/Uvac_Special_Nature_Reserve"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "gepard",
+      "ime": {
+        "bs": "Gepard",
+        "en": "Cheetah"
+      },
+      "naucno_ime": "Acinonyx jubatus",
+      "svijet": "zivotinjski",
+      "kontinent": "afrika",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "epska",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [],
+      "aktivnost": "dnevna",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Ranjiva vrsta — status provjeriti.",
+          "en": "Vulnerable — check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 110,
+          "nacin": "trcanje",
+          "procjena": false
+        },
+        "tezina": {
+          "v": 60
+        },
+        "duzina": {
+          "v": 2.1
+        },
+        "zivot": {
+          "v": 12,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Najbrža je kopnena životinja na svijetu.",
+          "en": "It is the fastest land animal in the world.",
+          "izvor": "https://www.britannica.com/animal/cheetah-mammal"
+        },
+        {
+          "bs": "U sprintu dostiže više od 100 km/h, ali samo na kratko.",
+          "en": "In a sprint it goes faster than 100 km/h, but only for a short distance.",
+          "izvor": "https://www.nationalzoo.si.edu/node/6886"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "slon",
+      "ime": {
+        "bs": "Afrički slon",
+        "en": "African elephant"
+      },
+      "naucno_ime": "Loxodonta africana",
+      "svijet": "zivotinjski",
+      "kontinent": "afrika",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "legendarna",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [],
+      "aktivnost": "razlicito",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Status provjeriti.",
+          "en": "Check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 40,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 6000
+        },
+        "duzina": {
+          "v": 7.5,
+          "procjena": true
+        },
+        "zivot": {
+          "v": 70
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Velike uši mu pomažu da se ohladi.",
+          "en": "Its big ears help it cool down.",
+          "izvor": "https://sites.nd.edu/biomechanics-in-the-wild/2021/04/06/how-the-largest-land-animal-stays-cool-and-what-we-can-learn-from-it/"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "lav",
+      "ime": {
+        "bs": "Lav",
+        "en": "Lion"
+      },
+      "naucno_ime": "Panthera leo",
+      "svijet": "zivotinjski",
+      "kontinent": "afrika",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "epska",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [],
+      "aktivnost": "nocna",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Status provjeriti.",
+          "en": "Check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 80,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 190
+        },
+        "duzina": {
+          "v": 3.0,
+          "procjena": true
+        },
+        "zivot": {
+          "v": 14
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Rika mu se čuje i do osam kilometara daleko.",
+          "en": "Its roar can be heard up to eight kilometres away.",
+          "izvor": null,
+          "provjeriti": true
+        }
+      ],
+      "verifikacija": "djelimicno"
+    },
+    {
+      "id": "zirafa",
+      "ime": {
+        "bs": "Žirafa",
+        "en": "Giraffe"
+      },
+      "naucno_ime": "Giraffa camelopardalis",
+      "svijet": "zivotinjski",
+      "kontinent": "afrika",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "rijetka",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [],
+      "aktivnost": "dnevna",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Status provjeriti.",
+          "en": "Check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 60
+        },
+        "tezina": {
+          "v": 1200
+        },
+        "duzina": {
+          "v": 5.5,
+          "procjena": true
+        },
+        "zivot": {
+          "v": 25
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "U vratu ima sedam kralježaka — isto kao i ti.",
+          "en": "It has seven neck bones — the same number as you.",
+          "izvor": "https://www.bornfree.org.uk/news/16-fun-and-fascinating-giraffe-facts/"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "nilski_konj",
+      "ime": {
+        "bs": "Nilski konj",
+        "en": "Hippopotamus"
+      },
+      "naucno_ime": "Hippopotamus amphibius",
+      "svijet": "zivotinjski",
+      "kontinent": "afrika",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "rijetka",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [],
+      "aktivnost": "nocna",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Status provjeriti.",
+          "en": "Check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 30
+        },
+        "tezina": {
+          "v": 3000
+        },
+        "duzina": {
+          "v": 4.5,
+          "procjena": true
+        },
+        "zivot": {
+          "v": 45
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Ne zna plivati — hoda i odguruje se po dnu rijeke.",
+          "en": "It cannot swim — it walks and pushes off along the riverbed.",
+          "izvor": "https://www.nationalgeographic.com/animals/mammals/facts/hippopotamus"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "krokodil",
+      "ime": {
+        "bs": "Nilski krokodil",
+        "en": "Nile crocodile"
+      },
+      "naucno_ime": "Crocodylus niloticus",
+      "svijet": "zivotinjski",
+      "kontinent": "afrika",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "rijetka",
+      "klasa": "gmizavac",
+      "ishrana": "mesojed",
+      "hrana": [],
+      "aktivnost": "razlicito",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 17,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 700
+        },
+        "duzina": {
+          "v": 5
+        },
+        "zivot": {
+          "v": 70,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Ima jedan od najjačih ugriza među svim životinjama.",
+          "en": "It has one of the strongest bites of any animal.",
+          "izvor": "https://www.nwf.org/Magazines/National-Wildlife/2010/animal-olympians"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "tigar",
+      "ime": {
+        "bs": "Tigar",
+        "en": "Tiger"
+      },
+      "naucno_ime": "Panthera tigris",
+      "svijet": "zivotinjski",
+      "kontinent": "azija",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "epska",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [],
+      "aktivnost": "nocna",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Ugrožena vrsta — status provjeriti.",
+          "en": "Endangered — check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 65,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 260
+        },
+        "duzina": {
+          "v": 3.1
+        },
+        "zivot": {
+          "v": 15
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Pruge svakog tigra su drugačije, kao otisak prsta.",
+          "en": "Every tiger's stripes are different, like a fingerprint.",
+          "izvor": "https://newsroom.wcs.org/News-Releases/articleType/ArticleView/articleId/4918/Counting-Tigers-by-Their-Stripes.aspx"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "grbavi_kit",
+      "ime": {
+        "bs": "Grbavi kit",
+        "en": "Humpback whale"
+      },
+      "naucno_ime": "Megaptera novaeangliae",
+      "svijet": "zivotinjski",
+      "kontinent": "okean",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "legendarna",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [],
+      "aktivnost": "razlicito",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 27,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 30000
+        },
+        "duzina": {
+          "v": 15
+        },
+        "zivot": {
+          "v": 80,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Njegova pjesma može trajati i pola sata.",
+          "en": "Its song can last up to half an hour.",
+          "izvor": "https://voicesinthesea.ucsd.edu/species/additionalContent/humpbackAC1.html"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "polarni_medvjed",
+      "ime": {
+        "bs": "Polarni medvjed",
+        "en": "Polar bear"
+      },
+      "naucno_ime": "Ursus maritimus",
+      "svijet": "zivotinjski",
+      "kontinent": "arktik",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "rijetka",
+      "klasa": "sisar",
+      "ishrana": "mesojed",
+      "hrana": [],
+      "aktivnost": "razlicito",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": true,
+        "napomena": {
+          "bs": "Ranjiva vrsta — status provjeriti.",
+          "en": "Vulnerable — check status."
+        }
+      },
+      "statovi": {
+        "brzina": {
+          "v": 40,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 600
+        },
+        "duzina": {
+          "v": 2.6
+        },
+        "zivot": {
+          "v": 25
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Ispod bijelog krzna koža mu je crna.",
+          "en": "Under its white fur, its skin is black.",
+          "izvor": "https://www.nationalgeographic.com/news/2017/03/animals-skin-colors-zebras-big-cats/"
+        }
+      ],
+      "verifikacija": "provjereno"
+    },
+    {
+      "id": "klokan",
+      "ime": {
+        "bs": "Crveni klokan",
+        "en": "Red kangaroo"
+      },
+      "naucno_ime": "Osphranter rufus",
+      "svijet": "zivotinjski",
+      "kontinent": "australija",
+      "regija": null,
+      "set": "pocetni",
+      "epizoda": null,
+      "rijetkost": "obicna",
+      "klasa": "sisar",
+      "ishrana": "biljojed",
+      "hrana": [],
+      "aktivnost": "sumrak",
+      "zona": null,
+      "potrebe_stanista": [],
+      "zastita": {
+        "ugrozena": false
+      },
+      "statovi": {
+        "brzina": {
+          "v": 70,
+          "procjena": true
+        },
+        "tezina": {
+          "v": 85
+        },
+        "duzina": {
+          "v": 2.4
+        },
+        "zivot": {
+          "v": 22,
+          "procjena": true
+        }
+      },
+      "cinjenice": [
+        {
+          "bs": "Može skočiti skoro 3 metra uvis.",
+          "en": "It can jump almost 3 metres high.",
+          "izvor": "https://www.nwf.org/Magazines/National-Wildlife/2010/animal-olympians"
+        }
+      ],
+      "verifikacija": "provjereno"
+    }
+  ]
+}

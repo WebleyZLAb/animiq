@@ -1,0 +1,507 @@
+{
+  "verzija": "0.1",
+  "datum": "2026-12-02",
+  "regija": "balkan",
+  "hrana_ikone": [
+    {
+      "id": "riba",
+      "bs": "Riba",
+      "en": "Fish"
+    },
+    {
+      "id": "zaba",
+      "bs": "Žaba",
+      "en": "Frog"
+    },
+    {
+      "id": "grancice",
+      "bs": "Kora i grančice",
+      "en": "Bark and twigs"
+    },
+    {
+      "id": "trava",
+      "bs": "Trava",
+      "en": "Grass"
+    },
+    {
+      "id": "lisce",
+      "bs": "Lišće i pupoljci",
+      "en": "Leaves and buds"
+    },
+    {
+      "id": "maline",
+      "bs": "Maline i bobice",
+      "en": "Raspberries and berries"
+    },
+    {
+      "id": "zir",
+      "bs": "Žir",
+      "en": "Acorns"
+    },
+    {
+      "id": "ljesnik",
+      "bs": "Lješnici",
+      "en": "Hazelnuts"
+    },
+    {
+      "id": "insekti",
+      "bs": "Bube i gliste",
+      "en": "Bugs and worms"
+    },
+    {
+      "id": "mis",
+      "bs": "Miš",
+      "en": "Mouse"
+    },
+    {
+      "id": "zec",
+      "bs": "Zec",
+      "en": "Hare"
+    },
+    {
+      "id": "srna_plijen",
+      "bs": "Srna (plijen)",
+      "en": "Roe deer (prey)"
+    },
+    {
+      "id": "strvina",
+      "bs": "Uginula životinja",
+      "en": "Dead animal (carrion)"
+    }
+  ],
+  "sta_jede_pravila": "U jednoj rundi 3-4 životinje sa RAZLIČITOM glavnom hranom (prvi element liste hrana u animals.json). Ne miješati vuka i risa u istoj rundi (oba srna_plijen). Strvina se prikazuje kao stilizovana kost, nikad realistično.",
+  "ciscenje_rijeke": {
+    "trajanje_sekundi": 60,
+    "skupljaj": [
+      {
+        "id": "skoljka",
+        "bs": "Školjka",
+        "en": "Shell",
+        "poeni": 1,
+        "napomena": "valuta igre"
+      }
+    ],
+    "smece": [
+      {
+        "id": "flasa",
+        "bs": "Plastična flaša",
+        "en": "Plastic bottle"
+      },
+      {
+        "id": "limenka",
+        "bs": "Limenka",
+        "en": "Can"
+      },
+      {
+        "id": "kesa",
+        "bs": "Plastična kesa",
+        "en": "Plastic bag"
+      },
+      {
+        "id": "guma",
+        "bs": "Stara guma",
+        "en": "Old tyre"
+      },
+      {
+        "id": "mreza",
+        "bs": "Stara ribarska mreža",
+        "en": "Old fishing net"
+      }
+    ],
+    "ne_diraj": [
+      {
+        "id": "riba",
+        "bs": "Riba",
+        "en": "Fish"
+      },
+      {
+        "id": "zaba",
+        "bs": "Žaba",
+        "en": "Frog"
+      },
+      {
+        "id": "patka",
+        "bs": "Patka",
+        "en": "Duck"
+      }
+    ],
+    "poruka_na_kraju": {
+      "bs": "Smeće u rijeci može naškoditi vidrama, ribama i pticama. Bravo što čistiš!",
+      "en": "Litter in rivers can hurt otters, fish and birds. Well done for cleaning up!"
+    }
+  },
+  "slozi_ime": {
+    "pravilo": "Pločice su slova; lj, nj i dž su JEDNA pločica (na ćirilici su ionako jedno slovo: љ, њ, џ). Za mlađe: prvo slovo je već postavljeno.",
+    "rijeci": [
+      {
+        "id": "vidra",
+        "bs": [
+          "V",
+          "I",
+          "D",
+          "R",
+          "A"
+        ]
+      },
+      {
+        "id": "dabar",
+        "bs": [
+          "D",
+          "A",
+          "B",
+          "A",
+          "R"
+        ]
+      },
+      {
+        "id": "caplja",
+        "bs": [
+          "Č",
+          "A",
+          "P",
+          "LJ",
+          "A"
+        ]
+      },
+      {
+        "id": "ris",
+        "bs": [
+          "R",
+          "I",
+          "S"
+        ]
+      },
+      {
+        "id": "divokoza",
+        "bs": [
+          "D",
+          "I",
+          "V",
+          "O",
+          "K",
+          "O",
+          "Z",
+          "A"
+        ]
+      },
+      {
+        "id": "orao",
+        "bs": [
+          "O",
+          "R",
+          "A",
+          "O"
+        ]
+      },
+      {
+        "id": "medvjed",
+        "bs": [
+          "M",
+          "E",
+          "D",
+          "V",
+          "J",
+          "E",
+          "D"
+        ]
+      },
+      {
+        "id": "vuk",
+        "bs": [
+          "V",
+          "U",
+          "K"
+        ]
+      },
+      {
+        "id": "srna",
+        "bs": [
+          "S",
+          "R",
+          "N",
+          "A"
+        ]
+      },
+      {
+        "id": "lisica",
+        "bs": [
+          "L",
+          "I",
+          "S",
+          "I",
+          "C",
+          "A"
+        ]
+      },
+      {
+        "id": "jez",
+        "bs": [
+          "J",
+          "E",
+          "Ž"
+        ]
+      },
+      {
+        "id": "puh",
+        "bs": [
+          "P",
+          "U",
+          "H"
+        ]
+      },
+      {
+        "id": "jelen",
+        "bs": [
+          "J",
+          "E",
+          "L",
+          "E",
+          "N"
+        ]
+      },
+      {
+        "id": "kornjaca",
+        "bs": [
+          "K",
+          "O",
+          "R",
+          "NJ",
+          "A",
+          "Č",
+          "A"
+        ]
+      },
+      {
+        "id": "sup",
+        "bs": [
+          "S",
+          "U",
+          "P"
+        ]
+      }
+    ]
+  },
+  "memorija": {
+    "pravilo": "Za Balkan samo par slika ↔ ime (6 parova po igri, iz karata koje igrač ima ili je vidio). Parovi životinja ↔ mladunče dolaze kad se nacrtaju mladunci i provjere nazivi.",
+    "mladuncad_za_kasnije": [
+      {
+        "id": "medvjed",
+        "bs": "meče"
+      },
+      {
+        "id": "srna",
+        "bs": "lane"
+      },
+      {
+        "id": "divokoza",
+        "bs": "jare"
+      },
+      {
+        "id": "orao",
+        "bs": "orlić"
+      },
+      {
+        "id": "vuk",
+        "bs": "vučić"
+      }
+    ],
+    "napomena": "Nazive mladunaca provjeriti u rječniku prije upotrebe."
+  },
+  "staniste": {
+    "faze": [
+      {
+        "faza": 1,
+        "naziv": {
+          "bs": "Čista rijeka",
+          "en": "Clean river"
+        },
+        "otkljucava": "kraj epizode 1",
+        "elementi": [
+          {
+            "id": "kamenje_obala",
+            "bs": "Kamenje na obali",
+            "cijena": 60,
+            "govori": "kata",
+            "cinjenica": {
+              "bs": "Vidra ostavlja svoje mirisne znakove na kamenju uz obalu — tako druge vidre znaju da je tu.",
+              "izvor": "https://hiwwt.org.uk/node/4148",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "trska",
+            "bs": "Trska",
+            "cijena": 70,
+            "govori": "kata",
+            "cinjenica": {
+              "bs": "Trska raste u plićaku — baš tamo gdje čaplja strpljivo gaca i čeka ribu.",
+              "izvor": "https://www.northyorkmoors.org.uk/wildlife-and-habitats/birds/heron",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "vrbe",
+            "bs": "Vrbe uz obalu",
+            "cijena": 100,
+            "govori": "kata",
+            "cinjenica": {
+              "bs": "Dabar najviše voli vrbe — zimi jede njihovu koru.",
+              "izvor": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7460282/",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "lopoci",
+            "bs": "Lopoči",
+            "cijena": 80,
+            "govori": "kata",
+            "cinjenica": {
+              "bs": "Listovi lopoča prave hlad i sklonište malim ribama.",
+              "izvor": "https://search.library.wisc.edu/digital/AVAQFCP3UUDOUH8M/text/AKXSNEWUCLZRLF8T",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "dabrova_brana",
+            "bs": "Dabrova brana",
+            "cijena": 140,
+            "govori": "kata",
+            "cinjenica": {
+              "bs": "Brana pravi duboko jezerce, pa dabar u svoju kućicu ulazi ispod vode, gdje ga grabljivci ne mogu stići.",
+              "izvor": "https://www.nps.gov/gaar/learn/nature/beaver-natures-engineer.htm",
+              "provjeriti": false
+            }
+          }
+        ]
+      },
+      {
+        "faza": 2,
+        "naziv": {
+          "bs": "Planinske stijene",
+          "en": "Mountain cliffs"
+        },
+        "otkljucava": "kraj epizode 2",
+        "elementi": [
+          {
+            "id": "litica",
+            "bs": "Stjenovita litica",
+            "cijena": 150,
+            "govori": "vaske",
+            "cinjenica": {
+              "bs": "Na strmim liticama divokoza je sigurna — odlično se penje.",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "borovi",
+            "bs": "Borovi",
+            "cijena": 100,
+            "govori": "vaske",
+            "cinjenica": {
+              "bs": "Gusta planinska šuma je dobro skrovište za risa.",
+              "provjeriti": false,
+              "izvor": "https://link.springer.com/article/10.1007/s10980-024-01923-y"
+            }
+          },
+          {
+            "id": "planinska_livada",
+            "bs": "Planinska livada",
+            "cijena": 110,
+            "govori": "vaske",
+            "cinjenica": {
+              "bs": "Divokoze pasu travu na planinskim livadama.",
+              "provjeriti": false,
+              "izvor": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6343923/"
+            }
+          },
+          {
+            "id": "gnijezdo_litica",
+            "bs": "Gnijezdo na litici",
+            "cijena": 120,
+            "govori": "vaske",
+            "cinjenica": {
+              "bs": "Suri orao najčešće pravi gnijezdo na litici i koristi ga mnogo godina.",
+              "provjeriti": false,
+              "izvor": "https://www.audubon.org/field-guide/bird/golden-eagle"
+            }
+          },
+          {
+            "id": "pecina",
+            "bs": "Pećina u stijeni",
+            "cijena": 120,
+            "govori": "vaske",
+            "cinjenica": {
+              "bs": "U zaklonu među stijenama ris se odmara danju.",
+              "provjeriti": false,
+              "izvor": "https://publications.goettingen-research-online.de/ID-59822"
+            }
+          }
+        ]
+      },
+      {
+        "faza": 3,
+        "naziv": {
+          "bs": "Stara šuma",
+          "en": "Old forest"
+        },
+        "otkljucava": "kraj epizode 3",
+        "elementi": [
+          {
+            "id": "stari_hrast",
+            "bs": "Stari hrast",
+            "cijena": 160,
+            "govori": "misko",
+            "cinjenica": {
+              "bs": "Hrast daje žir — hranu za mnoge šumske životinje, od divlje svinje do jelena.",
+              "provjeriti": false,
+              "izvor": "https://www.mass.gov/news/acorns-abound"
+            }
+          },
+          {
+            "id": "bukova_suma",
+            "bs": "Bukova šuma",
+            "cijena": 140,
+            "govori": "misko",
+            "cinjenica": {
+              "bs": "Bukvica, plod bukve, jedna je od najvažnijih jesenjih hrana za medvjeda.",
+              "provjeriti": false,
+              "izvor": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12204723/"
+            }
+          },
+          {
+            "id": "malinjak",
+            "bs": "Malinjak",
+            "cijena": 150,
+            "govori": "misko",
+            "cinjenica": {
+              "bs": "Maline! Medvjedi ih obožavaju.",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "proplanak",
+            "bs": "Proplanak",
+            "cijena": 130,
+            "govori": "misko",
+            "cinjenica": {
+              "bs": "Srna voli rub šume, gdje ima i trave i zaklona.",
+              "provjeriti": false
+            }
+          },
+          {
+            "id": "jazbina",
+            "bs": "Jazbina",
+            "cijena": 170,
+            "govori": "misko",
+            "cinjenica": {
+              "bs": "U jazbini vučica čuva svoje mlade.",
+              "provjeriti": false,
+              "izvor": "https://wolf.org/?p=119"
+            }
+          }
+        ]
+      }
+    ],
+    "useljavanje": "Životinja se useli kad su postavljeni svi elementi iz njene liste potrebe_stanista (animals.json)."
+  }
+}

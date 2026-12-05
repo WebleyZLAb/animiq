@@ -1,0 +1,58 @@
+{
+  "verzija": "0.1",
+  "datum": "2026-12-04",
+  "regija": "balkan",
+  "napomena": "Prepisano iz balkan/pitanja.md. Svako pitanje se oslanja na provjerenu činjenicu iz animals.json (polje 'cinjenica' = redni broj činjenice te životinje, od 1). Stavke sa provjeriti:true ne ulaze u igru. Pitanja GDJE se prave automatski iz polja 'zona'; POG čeka slike.",
+  "pitanja": [
+    { "id": "vidra-tn1", "zivotinja": "vidra", "tip": "tn", "bs": "Vidra se hrani uglavnom ribom.", "odgovor": true, "zasto": "Zato joj treba čista rijeka puna ribe.", "cinjenica": 4 },
+    { "id": "vidra-tn2", "zivotinja": "vidra", "tip": "tn", "bs": "Vidra pod vodom može izdržati cijeli sat.", "odgovor": false, "zasto": "Najviše oko 4 minute, a obično roni kraće od jedne minute.", "cinjenica": 1 },
+    { "id": "vidra-dop3", "zivotinja": "vidra", "tip": "dop", "bs": "Vidri treba ___ rijeka.", "opcije": ["čista", "mutna", "suha"], "odgovor": "čista", "zasto": "Hrani se ribom, a ribe ima u čistoj rijeci.", "cinjenica": 4 },
+
+    { "id": "dabar-tn1", "zivotinja": "dabar", "tip": "tn", "bs": "Dabar gradi brane od granja i drveća.", "odgovor": true, "zasto": "Drveće obori svojim zubima.", "cinjenica": 2 },
+    { "id": "dabar-dop2", "zivotinja": "dabar", "tip": "dop", "bs": "Zubi dabra su ___ i vrlo čvrsti.", "opcije": ["narandžasti", "plavi", "zeleni"], "odgovor": "narandžasti", "zasto": "U caklini imaju gvožđe koje ih štiti od trošenja.", "cinjenica": 3 },
+    { "id": "dabar-tn3", "zivotinja": "dabar", "tip": "tn", "bs": "Dabar je najveći glodar u Evropi.", "odgovor": true, "zasto": "Nijedan glodar u Evropi nije veći od njega.", "cinjenica": 1 },
+
+    { "id": "caplja-tn1", "zivotinja": "caplja", "tip": "tn", "bs": "Čaplja u letu savije vrat u obliku slova S.", "odgovor": true, "zasto": "Po tome je lako prepoznaš na nebu.", "cinjenica": 2 },
+    { "id": "caplja-dop2", "zivotinja": "caplja", "tip": "dop", "bs": "Čaplja satima stoji u plićaku i čeka ___.", "opcije": ["ribu", "snijeg", "med"], "odgovor": "ribu", "zasto": "Stoji nepomično dok riba ne priđe.", "cinjenica": 3 },
+    { "id": "caplja-tn3", "zivotinja": "caplja", "tip": "tn", "bs": "Raspon krila čaplje je skoro 2 metra.", "odgovor": true, "zasto": "Raširena krila su joj skoro 2 metra od vrha do vrha.", "cinjenica": 1 },
+
+    { "id": "ris-tn1", "zivotinja": "ris", "tip": "tn", "bs": "Ris je najveća divlja mačka u Evropi.", "odgovor": true, "zasto": "Nijedna divlja mačka u Evropi nije veća od njega.", "cinjenica": 1 },
+    { "id": "ris-dop2", "zivotinja": "ris", "tip": "dop", "bs": "Na vrhovima ušiju ris ima crne ___.", "opcije": ["čuperke", "rogove", "pera"], "odgovor": "čuperke", "zasto": "Po čupercima na ušima ga odmah prepoznaš.", "cinjenica": 2 },
+    { "id": "ris-tn3", "zivotinja": "ris", "tip": "tn", "bs": "Ris ima dugačak, čupav rep.", "odgovor": false, "zasto": "Ris ima kratak rep sa crnim vrhom.", "cinjenica": 3 },
+    { "id": "ris-dop5", "zivotinja": "ris", "tip": "dop", "bs": "Ris najčešće lovi ___.", "opcije": ["srne i jelene", "ribu", "voće"], "odgovor": "srne i jelene", "zasto": "Lovi i zečeve i ptice, ali najviše srne i jelene.", "cinjenica": 5 },
+
+    { "id": "divokoza-tn1", "zivotinja": "divokoza", "tip": "tn", "bs": "Divokoza može skočiti 2 metra uvis.", "odgovor": true, "zasto": "A u daljinu skoči i 6 metara!", "cinjenica": 1 },
+    { "id": "divokoza-tn2", "zivotinja": "divokoza", "tip": "tn", "bs": "Samo mužjaci divokoze imaju rogove.", "odgovor": false, "zasto": "Rogove imaju i mužjaci i ženke.", "cinjenica": 2 },
+    { "id": "divokoza-dop3", "zivotinja": "divokoza", "tip": "dop", "bs": "Zimi krzno divokoze postane ___.", "opcije": ["tamnije", "bijelo", "zeleno"], "odgovor": "tamnije", "zasto": "Zimi joj je krzno mnogo tamnije nego ljeti.", "cinjenica": 3 },
+
+    { "id": "orao-tn1", "zivotinja": "orao", "tip": "tn", "bs": "Kad se obrušava, suri orao je brži od auta na autoputu.", "odgovor": true, "zasto": "Obrušava se brže od 240 kilometara na sat.", "cinjenica": 1 },
+    { "id": "orao-tn2", "zivotinja": "orao", "tip": "tn", "bs": "Kod surih orlova mužjaci su veći od ženki.", "odgovor": false, "zasto": "Obrnuto — ženke su veće i teže od mužjaka.", "cinjenica": 3 },
+    { "id": "orao-dop3", "zivotinja": "orao", "tip": "dop", "bs": "Raspon krila surog orla je veći od ___.", "opcije": ["2 metra", "10 metara", "20 metara"], "odgovor": "2 metra", "zasto": "Raširena krila su mu duža od 2 metra.", "cinjenica": 2 },
+
+    { "id": "medvjed-tn1", "zivotinja": "medvjed", "tip": "tn", "bs": "Medvjed jede samo meso.", "odgovor": false, "zasto": "Jede i biljke — bobice, maline, korijenje — ali i ribu.", "cinjenica": 2 },
+    { "id": "medvjed-tn2", "zivotinja": "medvjed", "tip": "tn", "bs": "Medvjed na kratko može trčati brže od 50 km/h.", "odgovor": true, "zasto": "Iako je ogroman, zna biti jako brz.", "cinjenica": 1 },
+    { "id": "medvjed-dop3", "zivotinja": "medvjed", "tip": "dop", "bs": "Medvjed je najteži u ___, kad se pripremi za zimu.", "opcije": ["kasnu jesen", "proljeće", "ljeto"], "odgovor": "kasnu jesen", "zasto": "Tada se ugoji, jer zimu provodi u brlogu bez jela.", "cinjenica": 4 },
+
+    { "id": "vuk-tn1", "zivotinja": "vuk", "tip": "tn", "bs": "Vukovi zavijaju da bi dozvali svoj čopor.", "odgovor": true, "zasto": "Zavijanjem javljaju i drugima da je to njihova teritorija.", "cinjenica": 1 },
+    { "id": "vuk-dop2", "zivotinja": "vuk", "tip": "dop", "bs": "Porodična grupa vukova zove se ___.", "opcije": ["čopor", "stado", "jato"], "odgovor": "čopor", "zasto": "U čoporu vukovi žive i love zajedno.", "cinjenica": 2 },
+    { "id": "vuk-tn3", "zivotinja": "vuk", "tip": "tn", "bs": "Psi potiču od vukova.", "odgovor": true, "zasto": "Psi potiču od drevnih sivih vukova.", "cinjenica": 4 },
+
+    { "id": "srna-tn1", "zivotinja": "srna", "tip": "tn", "bs": "Kad se uplaši, srna „laje“ skoro kao pas.", "odgovor": true, "zasto": "Zvuči baš kao lavež.", "cinjenica": 1 },
+    { "id": "srna-dop2", "zivotinja": "srna", "tip": "dop", "bs": "Srna je najaktivnija u zoru i u ___.", "opcije": ["sumrak", "podne", "ponoć"], "odgovor": "sumrak", "zasto": "Danju i noću se više odmara.", "cinjenica": 3 },
+    { "id": "srna-tn3", "zivotinja": "srna", "tip": "tn", "bs": "Srna najradije živi usred gole planine, daleko od šume.", "odgovor": false, "zasto": "Voli rubove šuma, gdje ima i zaklona i hrane.", "cinjenica": 4 }
+  ],
+  "varke": [
+    { "id": "varka-vuk-mjesec", "zivotinja": "vuk", "bs": "Vukovi zavijaju na Mjesec!", "istina": false, "odgovor": "Ne zavijaju na Mjesec — zavijaju da dozovu čopor.", "cinjenica": 1 },
+    { "id": "varka-orao-noc", "zivotinja": "orao", "bs": "Orlovi love noću, kao sove!", "istina": false, "odgovor": "Suri orao lovi danju — oslanja se na svoj oštar vid.", "provjeriti": true },
+    { "id": "varka-dabar-riba", "zivotinja": "dabar", "bs": "Dabrovi jedu ribu!", "istina": false, "odgovor": "Dabar ne jede ribu — jede koru i grančice.", "osnov": "animals.json hrana: grancice; balkan-igre.json stanište, vrbe (zimi jede koru)" },
+    { "id": "varka-medvjed-meso", "zivotinja": "medvjed", "bs": "Medvjedi jedu samo meso!", "istina": false, "odgovor": "Medvjed jede i biljke — maline, bobice, korijenje.", "cinjenica": 2 },
+    { "id": "varka-vidra-dan", "zivotinja": "vidra", "bs": "Vidra može ostati pod vodom cijeli dan!", "istina": false, "odgovor": "Najviše oko 4 minute, a obično manje od jedne.", "cinjenica": 1 },
+    { "id": "varka-ris-rep", "zivotinja": "ris", "bs": "Ris ima dugačak rep kao lisica!", "istina": false, "odgovor": "Ris ima kratak rep sa crnim vrhom.", "cinjenica": 3 },
+    { "id": "varka-divokoza-rogovi", "zivotinja": "divokoza", "bs": "Samo mužjaci divokoze imaju rogove!", "istina": false, "odgovor": "Rogove imaju i mužjaci i ženke.", "cinjenica": 2 },
+    { "id": "varka-caplja-vrat", "zivotinja": "caplja", "bs": "Čaplja leti ispruženog vrata, kao guska!", "istina": false, "odgovor": "Čaplja u letu savije vrat u obliku slova S.", "cinjenica": 2 },
+    { "id": "varka-srna-podne", "zivotinja": "srna", "bs": "Srne su najaktivnije u podne!", "istina": false, "odgovor": "Srne su najaktivnije u zoru i u sumrak.", "cinjenica": 3 },
+    { "id": "istina-dabar-zubi", "zivotinja": "dabar", "bs": "Dabrovi imaju narandžaste zube!", "istina": true, "odgovor": "Ha! Ovaj put sam rekao istinu! ...Iznenađen si, a?", "govori": "riki", "cinjenica": 3 },
+    { "id": "istina-divokoza-skok", "zivotinja": "divokoza", "bs": "Divokoza skoči 2 metra uvis!", "istina": true, "odgovor": "Vidiš, ne lažem UVIJEK!", "govori": "riki", "cinjenica": 1 },
+    { "id": "istina-psi-vukovi", "zivotinja": "vuk", "bs": "Psi potiču od vukova!", "istina": true, "odgovor": "Mmm... to je stvarno tačno...", "govori": "pip", "cinjenica": 4 }
+  ]
+}
