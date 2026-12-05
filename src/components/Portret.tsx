@@ -2,10 +2,11 @@
 // silhouette: karta viđena u duelu, a još nije tvoja — zamućena i zatamnjena.
 
 import React from 'react';
-import { Image, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from './AppText';
 import { EMOJI } from '../game/display';
 
-const IMG: Record<string, ImageSourcePropType> = {
+export const PORTRAIT_IMG: Record<string, ImageSourcePropType> = {
   buljina: require('../../assets/karte/buljina.webp'),
   caplja: require('../../assets/karte/caplja.webp'),
   dabar: require('../../assets/karte/dabar.webp'),
@@ -53,7 +54,7 @@ export function Portret({
   style?: StyleProp<ViewStyle>;
 }) {
   const r = radius ?? Math.round(size * 0.18);
-  const src = IMG[id];
+  const src = PORTRAIT_IMG[id];
   return (
     <View style={[{ width: size, height: height ?? size, borderRadius: r, overflow: 'hidden', backgroundColor: '#DCEFE6', alignItems: 'center', justifyContent: 'center' }, style]}>
       {src ? (

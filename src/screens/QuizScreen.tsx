@@ -2,9 +2,10 @@
 // Brza runda šefa koristi isti ekran sa tajmerom od 10 s po pitanju.
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, ImageBackground } from 'react-native';
+import { View, StyleSheet, Pressable, ScrollView, ImageBackground } from 'react-native';
+import { Text } from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+import { vibrate } from '../state/settings';
 import { colors, fonts } from '../theme';
 import { CARDS, STAT_INFO, fmt, BANK, ZONE_OF, ZONE_LABEL } from '../game/display';
 import { COMPARE_QUESTION, quizStars } from '../engine/quiz';
@@ -12,11 +13,12 @@ import { buildQuiz, isCorrect, questionAnimals, pipRemovable, shuffleOptions, ty
 import { makeRng } from '../engine/rng';
 import { ChunkyButton } from '../components/ChunkyButton';
 import { Confetti } from '../components/Confetti';
-import { REACT, SPEAKER, type Line } from '../game/script';
+import { REACT, type Line } from '../game/script';
 import { Lik } from '../components/Lik';
 import { useGame } from '../state/game';
 import { Portret } from '../components/Portret';
 import { UI } from '../components/ui';
+import { Ionicons } from '@expo/vector-icons';
 
 const ORDER_TITLE: Record<string, string> = {
   tezina: 'Poredaj od najlakšeg do najtežeg',
@@ -92,12 +94,12 @@ export function QuizScreen({
       const s = streak + 1;
       setStreak(s);
       setBurst((b) => b + 1);
-      setLine(s >= 3 ? `${REACT.sofijaCorrect()} Tri zaredom — combo! ✨` : REACT.sofijaCorrect());
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      setLine(s >= 3 ? `${REACT.sofijaCorrect()} Tri zaredom — combo!` : REACT.sofijaCorrect());
+      vibrate.success();
     } else {
       setStreak(0);
       setLine(a === '__vrijeme__' ? 'Vrijeme je isteklo! Idemo dalje.' : REACT.sofijaWrong());
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      vibrate.warning();
     }
   }
 
@@ -118,7 +120,7 @@ export function QuizScreen({
     const gone = pipRemovable(q, removed, rng);
     if (!gone || !usePip()) return;
     setRemoved([...removed, gone]);
-    setLine(`${SPEAKER.pip.emoji} ${REACT.pipHint()}`);
+    setLine(`Pip: ${REACT.pipHint()}`);
   }
 
   function tapOrder(id: string) {
@@ -139,7 +141,7 @@ export function QuizScreen({
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.bar}>
           <Pressable onPress={onExit} style={styles.exit}>
-            <Text style={styles.exitText}>✕</Text>
+            <Ionicons name="close" size={22} style={styles.exitText} />
           </Pressable>
           <View style={styles.countPill}>
             <Text style={styles.countText}>
@@ -149,12 +151,12 @@ export function QuizScreen({
           <View style={{ flex: 1 }} />
           {!!timer && !answered && (
             <View style={[styles.streakPill, left <= 3 && { backgroundColor: colors.coral }]}>
-              <Text style={styles.streakText}>⏱️ {Math.max(0, left)}</Text>
+              <Text style={styles.streakText}><Ionicons name="timer" size={16} color={colors.gold} /> {Math.max(0, left)}</Text>
             </View>
           )}
           {streak >= 2 && (
             <View style={styles.streakPill}>
-              <Text style={styles.streakText}>🔥 x{streak}</Text>
+              <Text style={styles.streakText}><Ionicons name="flame" size={16} color={colors.gold} /> x{streak}</Text>
             </View>
           )}
         </View>
@@ -249,7 +251,7 @@ export function QuizScreen({
               q.options
                 .filter((z) => !removed.includes(z))
                 .map((z) => (
-                  <AnswerPill key={z} label={`${ZONE_LABEL[z].icon}  ${ZONE_LABEL[z].bs}`} state={pick(z === q.correct, z === answer)} onPress={() => submit(z)} />
+                  <AnswerPill key={z} label={ZONE_LABEL[z].bs} state={pick(z === q.correct, z === answer)} onPress={() => submit(z)} />
                 ))}
           </View>
 
@@ -267,7 +269,7 @@ export function QuizScreen({
           <Pressable onPress={pip} style={styles.pip}>
             <Lik who="pip" size={74} />
             <View style={styles.pipBtn}>
-              <Text style={styles.pipIcon}>💡</Text>
+              <Ionicons name="bulb" size={28} color="#5A3B00" style={styles.pipIcon} />
               <View style={styles.pipCount}>
                 <Text style={styles.pipCountText}>{pipHints}</Text>
               </View>
@@ -292,7 +294,7 @@ function explain(q: Question): string {
     case 'dop':
       return `„${q.correct}“ — ${q.why}`;
     case 'gdje':
-      return `${CARDS[q.animal].ime.bs} živi: ${ZONE_LABEL[q.correct].icon} ${ZONE_LABEL[q.correct].bs.toLowerCase()}.`;
+      return `${CARDS[q.animal].ime.bs} živi: ${ZONE_LABEL[q.correct].bs.toLowerCase()}.`;
     case 'poredaj':
       return `Redom: ${q.correct.map((id) => CARDS[id].ime.bs).join(' → ')}`;
   }
@@ -311,7 +313,7 @@ function AnswerPill({ label, animal, state, compact, onPress }: { label: string;
       </Text>
       {(right || wrong) && (
         <View style={[styles.pillMark, compact && styles.pillMarkCompact, { backgroundColor: right ? colors.leafDark : colors.coralDark }]}>
-          <Text style={styles.pillMarkText}>{right ? '✓' : '✗'}</Text>
+          <Ionicons name={right ? 'checkmark' : 'close'} size={24} style={styles.pillMarkText} />
         </View>
       )}
     </Pressable>
@@ -349,7 +351,7 @@ const styles = StyleSheet.create({
     width: 42, height: 42, borderRadius: 12, backgroundColor: colors.coral, borderWidth: 3, borderColor: '#fff',
     alignItems: 'center', justifyContent: 'center', shadowColor: colors.coralDark, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0,
   },
-  exitText: { fontFamily: fonts.displayBold, fontSize: 20, color: '#fff' },
+  exitText: { color: '#fff' },
   countPill: { backgroundColor: colors.leaf, borderRadius: 999, borderWidth: 3, borderColor: colors.gold, paddingHorizontal: 16, paddingVertical: 4 },
   countText: { fontFamily: fonts.displayBold, fontSize: 18, color: '#fff', ...outline },
   streakPill: { backgroundColor: '#5A2A0E', borderRadius: 999, borderWidth: 3, borderColor: colors.gold, paddingHorizontal: 12, paddingVertical: 4 },
@@ -385,7 +387,7 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.plaque, textAlign: 'center' },
   pillMark: { position: 'absolute', right: 8, width: 42, height: 42, borderRadius: 21, borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   pillMarkCompact: { top: -12, right: -8, width: 34, height: 34 },
-  pillMarkText: { fontFamily: fonts.displayBold, fontSize: 22, color: '#fff' },
+  pillMarkText: { color: '#fff' },
   option: { flex: 1, maxWidth: 110, backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: '#E8C987', alignItems: 'center', padding: 6, gap: 3 },
   right: { borderColor: colors.leaf, backgroundColor: colors.leafPale },
   wrongOpt: { borderColor: colors.coral, backgroundColor: '#FFECEC' },
@@ -399,7 +401,7 @@ const styles = StyleSheet.create({
     width: 62, height: 62, borderRadius: 18, backgroundColor: colors.sun, borderWidth: 3, borderColor: '#FFF1B8', alignItems: 'center', justifyContent: 'center',
     marginLeft: -14, shadowColor: colors.sunDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 1, shadowRadius: 0,
   },
-  pipIcon: { fontSize: 28 },
+  pipIcon: {},
   pipCount: { position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: '#3A2410', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   pipCountText: { fontFamily: fonts.displayBold, fontSize: 13, color: '#fff' },
   footer: { gap: 10, marginTop: 14 },

@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text } from './AppText';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { colors, fonts, radii } from '../theme';
 import { ChunkyButton } from './ChunkyButton';
+import { Ionicons } from '@expo/vector-icons';
 
 export function FactBanner({
   visible,
@@ -47,11 +49,11 @@ export function FactBanner({
         <Text style={styles.score}>{scoreText}</Text>
       </View>
       <View style={styles.whyBox}>
-        <Text style={styles.whyIcon}>🎯</Text>
+        <Ionicons name="locate" size={18} color={colors.ink} style={styles.whyIcon} />
         <Text style={styles.whyText}>{whyText}</Text>
       </View>
       <View style={styles.fact}>
-        <Text style={styles.factIcon}>💡</Text>
+        <Ionicons name="bulb" size={18} color={colors.sunDark} style={styles.factIcon} />
         <Text style={styles.factText}>{factText}</Text>
       </View>
       <ChunkyButton label={nextLabel} onPress={onNext} variant="leaf" />
@@ -91,7 +93,7 @@ const styles = StyleSheet.create({
     padding: 11,
     alignItems: 'flex-start',
   },
-  whyIcon: { fontSize: 16 },
+  whyIcon: { marginTop: 1 },
   whyText: { flex: 1, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.ink },
   fact: {
     flexDirection: 'row',
@@ -103,6 +105,6 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: 'flex-start',
   },
-  factIcon: { fontSize: 16 },
+  factIcon: { marginTop: 1 },
   factText: { flex: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.ink },
 });

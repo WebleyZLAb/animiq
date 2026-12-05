@@ -2,14 +2,34 @@
 // činjenice koje se smjenjuju cijelo vrijeme dok loader traje — "učenje i u čekanju".
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Image, ImageBackground, StyleSheet, useWindowDimensions } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withRepeat, withSequence, Easing } from 'react-native-reanimated';
+import { View, ImageBackground, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text } from '../components/AppText';
+import { Logo } from '../components/Logo';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, withRepeat, withSequence, withDelay, Easing } from 'react-native-reanimated';
 import { UI } from '../components/ui';
 import { BALKAN_IDS, CARDS, randomFact } from '../game/display';
 import { colors } from '../theme';
 
 export const SPLASH_MS = 3000;
 const TIP_MS = 2600;
+// Koraci trake staju u SPLASH_MS, a zadnjih ~320 ms ostaje za dopunu do 100%.
+const STAGES_MS = SPLASH_MS - 320;
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+// Skok, zastoj, sporo puzanje, pa opet skok i duži zastoj — težine se skaliraju na ukupno trajanje.
+function loaderSteps(totalMs: number) {
+  const raw = [
+    { to: rand(0.12, 0.2), move: 1, pause: 0.3 },
+    { to: rand(0.3, 0.4), move: 1.3, pause: 1.3 },
+    { to: rand(0.45, 0.52), move: 2.1, pause: 0.5 },
+    { to: rand(0.66, 0.75), move: 0.6, pause: 0.4 },
+    { to: rand(0.88, 0.93), move: 1.4, pause: rand(1.2, 1.8) },
+  ];
+  const weight = raw.reduce((sum, s) => sum + s.move + s.pause, 0);
+  const k = totalMs / weight;
+  return raw.map((s) => ({ to: s.to, move: Math.round(s.move * k), pause: Math.round(s.pause * k) }));
+}
 
 export function SplashScreen({ ready }: { ready: boolean }) {
   const tips = useMemo(() => {
@@ -27,13 +47,21 @@ export function SplashScreen({ ready }: { ready: boolean }) {
   const logoW = Math.min(420, winW * 0.82);
   const bar = useSharedValue(0);
   const float = useSharedValue(0);
+  const [stagesDone, setStagesDone] = useState(false);
   useEffect(() => {
-    bar.value = withTiming(0.85, { duration: SPLASH_MS - 400, easing: Easing.out(Easing.quad) });
+    // Traka ide u skokovima sa zastojima (kao pravo učitavanje), svaki put malo drugačije.
+    const steps = loaderSteps(STAGES_MS);
+    bar.value = withSequence(
+      ...steps.map((s) => withDelay(s.pause, withTiming(s.to, { duration: s.move, easing: Easing.out(Easing.cubic) }))),
+    );
     float.value = withRepeat(withSequence(withTiming(-6, { duration: 1400 }), withTiming(0, { duration: 1400 })), -1);
+    const t = setTimeout(() => setStagesDone(true), STAGES_MS);
+    return () => clearTimeout(t);
   }, [bar, float]);
   useEffect(() => {
-    if (ready) bar.value = withTiming(1, { duration: 300 });
-  }, [ready, bar]);
+    // Do kraja tek kad su i koraci prošli i igra stvarno spremna.
+    if (ready && stagesDone) bar.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.quad) });
+  }, [ready, stagesDone, bar]);
 
   const barStyle = useAnimatedStyle(() => ({ width: `${bar.value * 100}%` }));
   const logoStyle = useAnimatedStyle(() => ({ transform: [{ translateY: float.value }] }));
@@ -41,12 +69,15 @@ export function SplashScreen({ ready }: { ready: boolean }) {
   return (
     <ImageBackground source={UI.splash} style={styles.bg} imageStyle={{ width: '100%', height: '100%' }} resizeMode="cover">
       <Animated.View style={[styles.logoWrap, logoStyle]}>
-        <Image source={UI.logo} style={{ width: logoW, height: (logoW * 359) / 720 }} resizeMode="contain" />
+        <Logo width={logoW} />
       </Animated.View>
       <View style={styles.bottom}>
         <View style={styles.factBox}>
-          <Text style={styles.factTitle}>Znaš li? · {fact.name}</Text>
-          <Text style={styles.fact}>{fact.text}</Text>
+          <Text style={styles.factTitle}>Da li znaš?</Text>
+          <Text style={styles.fact}>
+            <Text style={styles.factName}>{fact.name}: </Text>
+            {fact.text}
+          </Text>
         </View>
         <View style={styles.track}>
           <Animated.View style={[styles.fill, barStyle]} />
@@ -63,6 +94,7 @@ const styles = StyleSheet.create({
   bottom: { padding: 22, paddingBottom: 34, gap: 10 },
   factBox: { backgroundColor: 'rgba(255,248,236,0.94)', borderRadius: 18, borderWidth: 3, borderColor: colors.wood, padding: 12, gap: 4 },
   factTitle: { fontFamily: 'Fredoka_700Bold', fontSize: 15, color: colors.wood },
+  factName: { fontFamily: 'Nunito_900Black', color: colors.wood },
   fact: { fontFamily: 'Nunito_700Bold', fontSize: 14, lineHeight: 19, color: '#0E2A24' },
   track: { height: 18, borderRadius: 9, backgroundColor: 'rgba(14,42,36,0.55)', borderWidth: 2, borderColor: colors.paper, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: '#FFB223', borderRadius: 9 },

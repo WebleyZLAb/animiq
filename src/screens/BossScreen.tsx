@@ -1,12 +1,14 @@
 // Šef Balkana "Brana-matik 3000": tri faze uz traku brane (balkan/nivoi.md, skripta.md sekcija 5).
 // Napredak se čuva — izgubljena faza se ponavlja sama, ne cijela borba.
 
+import { MAP_BG } from '../components/ui';
+import { BgSafeArea } from '../components/BgSafeArea';
+import { PlankCard, plankText } from '../components/Plank';
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts, radii, woodPanel } from '../theme';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '../components/AppText';
+import { colors, fonts, radii } from '../theme';
 import { ChunkyButton } from '../components/ChunkyButton';
-import { Surface } from '../components/Surface';
 import { BattleScreen } from './BattleScreen';
 import { QuizScreen } from './QuizScreen';
 import { useGame } from '../state/game';
@@ -35,7 +37,7 @@ const ALL = ['brzina', 'tezina', 'duzina', 'zivot'] as const;
 export function DamBar({ dam }: { dam: number }) {
   return (
     <View style={styles.damWrap}>
-      <Text style={styles.damLabel}>🪵 Brana-matik 3000</Text>
+      <Text style={styles.damLabel}>Brana-matik 3000</Text>
       <View style={styles.damTrack}>
         <View style={[styles.damFill, { width: `${(dam / DAM_MAX) * 100}%` }]} />
       </View>
@@ -98,29 +100,29 @@ export function BossScreen({
           ? `Faza 2 od 3 — brza runda: 6 pitanja, 10 sekundi za svako. Treba bar ${QUICK_PASS} tačna.`
           : 'Faza 3 od 3 — finalni duel. Riki pamti svaku kartu koja izađe. Pobjeda ruši branu!';
     return (
-      <SafeAreaView style={styles.safe}>
+      <BgSafeArea source={MAP_BG[3]} style={styles.safe}>
         <DamBar dam={p.dam} />
-        <Surface texture="parchment" style={styles.card}>
+        <PlankCard innerStyle={styles.card}>
           <Lik who={line.who} pose={poseForLine(line)} size={140} />
           <Text style={styles.who}>{SPEAKER[line.who].name}</Text>
           <Text style={styles.text}>„{withName(line.text, nickname)}“</Text>
-        </Surface>
+        </PlankCard>
         <Text style={styles.what}>{what}</Text>
         <ChunkyButton label="Kreni!" onPress={() => setMode('play')} variant="sun" />
         <ChunkyButton label="Nazad na mapu" onPress={onExit} variant="ghost" />
-      </SafeAreaView>
+      </BgSafeArea>
     );
   }
 
   if (mode === 'lost') {
     const canContinue = !p.usedContinue && pearls >= CONTINUE_PEARLS;
     return (
-      <SafeAreaView style={styles.safe}>
+      <BgSafeArea source={MAP_BG[3]} style={styles.safe}>
         <DamBar dam={p.dam} />
-        <Surface texture="parchment" style={styles.card}>
+        <PlankCard innerStyle={styles.card}>
           <Lik who="vaske" pose="vaske-ohrabruje" size={140} />
           <Text style={styles.text}>„{BOSS_LINES.lost.text}“</Text>
-        </Surface>
+        </PlankCard>
         <Text style={styles.what}>Napredak je sačuvan — sljedeći put krećeš od faze {p.phase}, ne od početka.</Text>
         {canContinue && (
           <ChunkyButton
@@ -134,7 +136,7 @@ export function BossScreen({
           />
         )}
         <ChunkyButton label="Pokušaću kasnije" onPress={onExit} variant="ghost" />
-      </SafeAreaView>
+      </BgSafeArea>
     );
   }
 
@@ -171,11 +173,11 @@ export function BossScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, justifyContent: 'center' },
-  card: { ...woodPanel('lg'), padding: 20, alignItems: 'center', gap: 6 },
+  safe: { flex: 1, padding: 20, gap: 14, justifyContent: 'center' },
+  card: { padding: 20, alignItems: 'center', gap: 6 },
   who: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.inkSoft },
   text: { fontFamily: fonts.body, fontSize: 18, lineHeight: 25, color: colors.ink, textAlign: 'center' },
-  what: { fontFamily: fonts.bodyBlack, fontSize: 14, lineHeight: 20, color: colors.woodText, textAlign: 'center' },
+  what: { fontFamily: fonts.bodyBlack, fontSize: 14, lineHeight: 20, ...plankText, textAlign: 'center' },
   damWrap: { marginHorizontal: 16, marginTop: 4, gap: 3 },
   damLabel: { fontFamily: fonts.bodyBlack, fontSize: 12, color: '#7A4E21', textAlign: 'center' },
   damTrack: { height: 16, backgroundColor: '#EADBC4', borderRadius: radii.pill, overflow: 'hidden', borderWidth: 2, borderColor: '#B98B55' },

@@ -1,0 +1,148 @@
+// 3D otkrivanje nove karte (three.js): karta doleti vrteći se poleđinom naprijed, zastane i zasija
+// u boji rijetkosti, pa se okrene na lice uz varnice.
+
+/* eslint-disable react/no-unknown-property -- three.js svojstva (position, args, intensity...) */
+import React, { useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame, useLoader } from '@react-three/fiber';
+import { texSrc } from './Canvas3D';
+import { PORTRAIT_IMG } from '../Portret';
+import { CARD_BACK } from '../ui';
+import { CARDS, RARITY_COLOR } from '../../game/display';
+
+const T_FLY = 0.8;
+const T_HOLD = 1.45;
+const T_FLIP = 2.0;
+export const CARD_FLIP_AT = T_FLIP;
+
+const CW = 1.48; // širina karte (odnos kao poleđina, 0.74)
+const CH = 2.0;
+const SPARKS = 40;
+
+// stalni "slučajni" brojevi (render mora biti čist, bez Math.random)
+const rnd = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+const easeOutBack = (x: number) => {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+};
+
+export function CardScene({ id, onRevealed }: { id: string; onRevealed?: () => void }) {
+  const card = CARDS[id];
+  const rarity = card.rijetkost;
+  const color = RARITY_COLOR[rarity];
+  const legendary = rarity === 'legendarna';
+  const [portrait, back] = useLoader(THREE.TextureLoader, [texSrc(PORTRAIT_IMG[id]), texSrc(CARD_BACK[rarity])]);
+
+  const group = useRef<THREE.Group>(null);
+  const glow = useRef<THREE.PointLight>(null);
+  const sparks = useRef<THREE.InstancedMesh>(null);
+  const start = useRef<number | null>(null);
+  const revealed = useRef(false);
+  const tmp = useMemo(() => new THREE.Object3D(), []);
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: SPARKS }, (_, i) => {
+        const a = (i / SPARKS) * Math.PI * 2 + rnd(i * 7 + 1) * 0.3;
+        return { dx: Math.cos(a), dy: Math.sin(a), sp: 1.4 + rnd(i * 7 + 2) * 1.6, s: 0.03 + rnd(i * 7 + 3) * 0.04 };
+      }),
+    [],
+  );
+
+  useFrame((state) => {
+    const now = state.clock.getElapsedTime();
+    if (start.current === null) start.current = now;
+    const t = now - start.current;
+    const g = group.current;
+    if (!g) return;
+
+    // 1) doleti iz daljine vrteći se (završi okrenuta poleđinom)
+    const fly = easeOutCubic(clamp01(t / T_FLY));
+    g.position.set(0, (1 - fly) * 1.2, -7 * (1 - fly));
+    let rotY = Math.PI + (1 - fly) * Math.PI * 4;
+
+    // 2) zastane i lagano se njiše, svjetlo raste
+    const hold = clamp01((t - T_FLY) / (T_HOLD - T_FLY));
+    g.position.y += Math.sin(t * 6) * 0.03 * hold;
+
+    // 3) okrene se na lice
+    const flip = easeOutBack(clamp01((t - T_HOLD) / (T_FLIP - T_HOLD)));
+    rotY -= Math.PI * flip;
+    if (t > T_FLIP) rotY += Math.sin((t - T_FLIP) * 1.1) * 0.12; // mirno lebdenje
+    g.rotation.y = rotY;
+    g.rotation.z = (1 - fly) * 0.4;
+    const pop = t > T_HOLD && t < T_FLIP + 0.3 ? Math.sin(clamp01((t - T_HOLD) / (T_FLIP + 0.3 - T_HOLD)) * Math.PI) * 0.12 : 0;
+    g.scale.setScalar(1 + pop);
+
+    if (!revealed.current && t >= T_FLIP) {
+      revealed.current = true;
+      onRevealed?.();
+    }
+
+    const flash = t > T_FLIP - 0.2 ? Math.max(0, 1 - (t - (T_FLIP - 0.2)) / 1.0) : 0;
+    if (glow.current) glow.current.intensity = (hold * 1.2 + flash * 4) * 3;
+
+    const sm = sparks.current;
+    if (sm) {
+      seeds.forEach((s, i) => {
+        const st = t - T_FLIP + 0.15;
+        if (st <= 0) {
+          tmp.position.set(0, -50, 0);
+          tmp.scale.setScalar(0.0001);
+        } else {
+          const life = st % 2.4;
+          const r = s.sp * life;
+          tmp.position.set(s.dx * r * 1.1, s.dy * r * 1.1 - 0.5 * life * life, 0.3);
+          tmp.scale.setScalar(s.s * Math.max(0, 1 - life / 2.4) * 2);
+          tmp.rotation.set(life * 3, life * 4, 0);
+        }
+        tmp.updateMatrix();
+        sm.setMatrixAt(i, tmp.matrix);
+      });
+      sm.instanceMatrix.needsUpdate = true;
+    }
+  });
+
+  return (
+    <>
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[2, 3, 5]} intensity={0.8} />
+      <pointLight ref={glow} position={[0, 0, 1.5]} color={color} intensity={0} distance={6} />
+
+      <group ref={group}>
+        {/* lice: okvir u boji rijetkosti, pergament, slika */}
+        <mesh>
+          <planeGeometry args={[CW, CH]} />
+          <meshStandardMaterial color={color} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0, 0.004]}>
+          <planeGeometry args={[CW - 0.16, CH - 0.16]} />
+          <meshStandardMaterial color="#F3E2B8" roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.18, 0.008]}>
+          <planeGeometry args={[CW - 0.3, CW - 0.3]} />
+          <meshBasicMaterial map={portrait} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, -0.72, 0.008]}>
+          <planeGeometry args={[CW - 0.3, 0.3]} />
+          <meshStandardMaterial color={color} roughness={0.6} />
+        </mesh>
+        {/* poleđina */}
+        <mesh rotation={[0, Math.PI, 0]} position={[0, 0, -0.004]}>
+          <planeGeometry args={[CW, CH]} />
+          <meshBasicMaterial map={back} toneMapped={false} />
+        </mesh>
+      </group>
+
+      <instancedMesh ref={sparks} args={[undefined, undefined, SPARKS]}>
+        <octahedronGeometry args={[1, 0]} />
+        <meshBasicMaterial color={legendary ? '#FFE27A' : color} />
+      </instancedMesh>
+    </>
+  );
+}

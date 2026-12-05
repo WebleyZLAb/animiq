@@ -9,21 +9,34 @@ import path from 'node:path';
 const dist = 'dist';
 const jsDir = path.join(dist, '_expo/static/js/web');
 let js = fs.readFileSync(path.join(jsDir, fs.readdirSync(jsDir)[0]), 'utf8');
-const USED = ['Fredoka_500Medium', 'Fredoka_600SemiBold', 'Fredoka_700Bold', 'Nunito_600SemiBold', 'Nunito_700Bold', 'Nunito_800ExtraBold', 'Nunito_900Black'];
+const USED = ['Ionicons', 'Fredoka_500Medium', 'Fredoka_600SemiBold', 'Fredoka_700Bold', 'Nunito_600SemiBold', 'Nunito_700Bold', 'Nunito_800ExtraBold', 'Nunito_900Black'];
 
 let fonts = 0;
-js = js.replace(/m\.exports="(\/assets\/[^"]+\.ttf)"/g, (_, p) => {
+js = js.replace(/(\w)\.exports="(\/assets\/[^"]+\.ttf)"/g, (_, v, p) => {
   const name = p.split('/').pop().split('.')[0];
-  if (!USED.includes(name)) return 'm.exports=""';
+  if (!USED.includes(name)) return `${v}.exports=""`;
   fonts++;
-  return `m.exports="data:font/ttf;base64,${fs.readFileSync(path.join(dist, p)).toString('base64')}"`;
+  return `${v}.exports="data:font/ttf;base64,${fs.readFileSync(path.join(dist, p)).toString('base64')}"`;
 });
 
-// slike likova i UI-ja (assets/likovi, ui, mapa; *.webp) → data: URI
+// slike (assets/likovi, ui, mapa, karte; *.webp) idu kao zasebni fajlovi artifacta (relativna putanja img/…).
+// Ranije su bile data: URI u JS-u, pa je stranica bila 10 MB i iOS ju je zbog memorije stalno ponovo učitavao.
+fs.mkdirSync('../build-web/img', { recursive: true });
 let images = 0;
-js = js.replace(/uri:"(\/assets\/assets\/(?:likovi|ui|mapa|karte)\/[^"]+\.webp)"/g, (_, p) => {
+js = js.replace(/uri:"\/assets\/assets\/((?:likovi|ui|mapa|karte)\/[^"]+\.webp)"/g, (_, p) => {
   images++;
-  return `uri:"data:image/webp;base64,${fs.readFileSync(path.join(dist, p)).toString('base64')}"`;
+  const name = p.replace(/\//g, '-');
+  fs.copyFileSync(path.join(dist, 'assets/assets', p), `../build-web/img/${name}`);
+  return `uri:"img/${name}"`;
+});
+
+// uvodni video snimci su preveliki za data: URI → idu kao zasebni fajlovi artifacta (relativna putanja intro/…)
+fs.mkdirSync('../build-web/intro', { recursive: true });
+let videos = 0;
+js = js.replace(/exports="\/assets\/assets\/intro\/([a-z0-9]+)\.[0-9a-f]+\.mp4"/g, (_, name) => {
+  videos++;
+  fs.copyFileSync(path.join('assets/intro', `${name}.mp4`), `../build-web/intro/${name}.mp4`);
+  return `exports="intro/${name}.mp4"`;
 });
 
 let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
@@ -35,4 +48,4 @@ let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 
 fs.mkdirSync('../build-web', { recursive: true });
 fs.writeFileSync('../build-web/index.html', html);
-console.log(`fontova: ${fonts}, slika: ${images}, veličina: ${(html.length / 1e6).toFixed(2)} MB → ../build-web/index.html`);
+console.log(`fontova: ${fonts}, slika: ${images}, videa: ${videos}, veličina: ${(html.length / 1e6).toFixed(2)} MB → ../build-web/index.html`);

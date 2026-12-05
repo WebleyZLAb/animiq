@@ -6,25 +6,37 @@
     "@expo-google-fonts/fredoka": "^0.4.1",
     "@expo-google-fonts/nunito": "^0.4.2",
     "@expo/metro-runtime": "~58.0.17",
+    "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-three/fiber": "^9.8.2",
     "@shopify/react-native-skia": "2.14.0",
+    "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.0",
+    "expo-asset": "~58.0.21",
     "expo-av": "^16.0.8",
     "expo-font": "~58.0.12",
+    "expo-gl": "~58.0.4",
     "expo-haptics": "~58.0.8",
     "expo-linear-gradient": "~58.0.4",
+    "expo-notifications": "~58.1.11",
     "expo-status-bar": "~58.0.5",
+    "expo-video": "~58.0.14",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
+    "react-native-url-polyfill": "^4.0.0",
     "react-native-web": "^0.21.4",
+    "three": "^0.187.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -32,7 +44,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test src/engine/engine.test.ts"
+    "test": "node --test src/engine/engine.test.ts",
+    "lint": "expo lint"
   },
   "private": true
 }

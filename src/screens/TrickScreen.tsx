@@ -2,11 +2,14 @@
 // bira Istina ili Varka. Mješavina laži i istina, da dijete ne pogađa uvijek "varka".
 // Zvjezdice po broju grešaka: 3★ bez greške · 2★ jedna · 1★ dvije.
 
+import { BgSafeArea } from '../components/BgSafeArea';
+import { Plank, PlankCard, plankText } from '../components/Plank';
+import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
-import { colors, fonts, radii } from '../theme';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { Text } from '../components/AppText';
+import { vibrate } from '../state/settings';
+import { colors, fonts } from '../theme';
 import { EMOJI, TRICKS } from '../game/display';
 import { trickStars } from '../engine/quiz';
 import { makeRng, shuffled } from '../engine/rng';
@@ -16,7 +19,6 @@ import { REACT, SPEAKER, type Line } from '../game/script';
 import { Lik } from '../components/Lik';
 import { useGame } from '../state/game';
 import { Portret } from '../components/Portret';
-import { Surface } from '../components/Surface';
 
 export function TrickScreen({
   statements,
@@ -52,10 +54,10 @@ export function TrickScreen({
     if (saysTrue === t.istina) {
       learn([t.zivotinja]);
       setBurst((b) => b + 1);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      vibrate.success();
     } else {
       setMistakes((m) => m + 1);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      vibrate.warning();
     }
   };
 
@@ -74,76 +76,79 @@ export function TrickScreen({
   else after = { who: (t.govori as Line['who']) ?? 'riki', text: right ? t.odgovor : `${REACT.rikiFooled()} Ovo je bila istina!` };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <BgSafeArea style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.bar}>
         <Pressable onPress={onExit} style={styles.iconBtnWrap}>
-          <Surface texture="parchment" style={styles.iconBtn}>
-            <Text style={styles.iconBtnText}>✕</Text>
-          </Surface>
+          <Plank radius={19}>
+            <View style={styles.iconBtn}>
+              <Ionicons name="close" size={22} style={plankText} />
+            </View>
+          </Plank>
         </Pressable>
         <Text style={styles.title}>Rikijeva varka · {i + 1}/{items.length}</Text>
-        <Text style={styles.mistakes}>{'❌'.repeat(mistakes)}</Text>
+        <Text style={styles.mistakes}>{Array.from({ length: mistakes }, (_, k) => <Ionicons key={k} name="close-circle" size={16} color={colors.coral} />)}</Text>
       </View>
 
       {i === 0 && !answered && intro && (
         <Text style={styles.intro}>
-          {SPEAKER[intro.who].emoji} {intro.text}
+          {SPEAKER[intro.who].name}: {intro.text}
         </Text>
       )}
 
       <View style={styles.stage}>
         <Lik who="riki" pose={answered ? (right ? 'riki-ljut' : 'riki-moje') : 'riki-laze'} size={150} />
-        <Surface texture="parchment" style={styles.claim}>
+        <PlankCard style={styles.claimWrap} innerStyle={styles.claim}>
           <Text style={styles.claimWho}>Riki tvrdi:</Text>
           <Text style={styles.claimText}>„{t.bs}“</Text>
           <Portret id={t.zivotinja} size={84} style={{ alignSelf: 'center', marginTop: 6 }} />
-        </Surface>
+        </PlankCard>
         {pipHint === t.id && !answered && (
-          <Text style={styles.pip}>{SPEAKER.pip.emoji} Pip (sneno): „Mmm... mislim da je ovo stvarno tačno...“</Text>
+          <Text style={styles.pip}>Pip (sneno): „Mmm... mislim da je ovo stvarno tačno...“</Text>
         )}
       </View>
 
       {!answered ? (
         <View style={styles.row}>
-          <ChunkyButton label="✓ Istina" onPress={() => choose(true)} variant="leaf" style={{ flex: 1 }} />
-          <ChunkyButton label="🦝 Varka!" onPress={() => choose(false)} variant="coral" style={{ flex: 1 }} />
+          <ChunkyButton label="Istina" onPress={() => choose(true)} variant="leaf" style={{ flex: 1 }} />
+          <ChunkyButton label="Varka!" onPress={() => choose(false)} variant="coral" style={{ flex: 1 }} />
         </View>
       ) : (
         <View style={styles.footer}>
-          <Surface texture="parchment" style={[styles.answer, { borderColor: right ? colors.leaf : colors.coral }]}>
+          <PlankCard edge={right ? colors.leaf : colors.coral} innerStyle={styles.answer}>
             <Text style={styles.answerWho}>
-              {SPEAKER[after.who].emoji} {SPEAKER[after.who].name}
+              {SPEAKER[after.who].name}
             </Text>
             <Text style={styles.answerText}>{after.text}</Text>
-            {!t.istina && right && <Text style={styles.rikiLine}>🦝 {REACT.rikiCaught()}</Text>}
-          </Surface>
+            {!t.istina && right && <Text style={styles.rikiLine}>Riki: {REACT.rikiCaught()}</Text>}
+          </PlankCard>
           <ChunkyButton label={i + 1 >= items.length ? 'Kraj' : 'Dalje'} onPress={next} variant="sun" />
         </View>
       )}
       <Confetti burstKey={burst} />
-    </SafeAreaView>
+    </BgSafeArea>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1 },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingTop: 6 },
   iconBtnWrap: {},
-  iconBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, borderColor: colors.wood, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   iconBtnText: { fontSize: 16, color: colors.plaque, fontFamily: fonts.bodyBlack },
-  title: { flex: 1, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, color: colors.woodText },
+  title: { flex: 1, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, ...plankText },
   mistakes: { width: 60, textAlign: 'right', fontSize: 12 },
-  intro: { fontFamily: fonts.body, fontSize: 15, color: colors.woodText, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 },
+  intro: { fontFamily: fonts.body, fontSize: 15, ...plankText, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 },
   stage: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
   riki: { alignSelf: 'center' },
-  claim: { alignSelf: 'stretch', borderRadius: radii.lg, borderWidth: 3, borderColor: colors.sun, padding: 18, alignItems: 'center', gap: 6 },
+  claimWrap: { alignSelf: 'stretch' },
+  claim: { padding: 18, alignItems: 'center', gap: 6 },
   claimWho: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
   claimText: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30, color: colors.ink, textAlign: 'center' },
   claimAnimal: { fontSize: 34 },
-  pip: { fontFamily: fonts.body, fontSize: 14, color: colors.violetDark, textAlign: 'center' },
+  pip: { fontFamily: fonts.body, fontSize: 14, ...plankText, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 10, padding: 18 },
   footer: { padding: 18, gap: 10 },
-  answer: { borderRadius: radii.lg, borderWidth: 3, padding: 14, gap: 4 },
+  answer: { padding: 14, gap: 4 },
   answerWho: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.inkSoft },
   answerText: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.ink },
   rikiLine: { fontFamily: fonts.body, fontSize: 14, color: colors.sunDark, marginTop: 4 },

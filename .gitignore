@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# izvorne slike i probni snimci (lokalno, nije za git)
+intro-proba/

@@ -1,7 +1,8 @@
 // Slike likova (art/likovi → assets/likovi, prozirna pozadina). Lik bez slike (Miško) ostaje emoji.
 
 import React from 'react';
-import { Image, Text, type ImageStyle, type StyleProp } from 'react-native';
+import { Image, type ImageStyle, type StyleProp } from 'react-native';
+import { Text } from './AppText';
 import { SPEAKER, type Speaker, type Line } from '../game/script';
 
 const IMG = {

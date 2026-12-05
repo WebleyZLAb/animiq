@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View, StyleSheet } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
 import { colors } from './src/theme';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
+import { PlayerScreen } from './src/screens/PlayerScreen';
+import { MAP_BG } from './src/components/ui';
+import { startCloudSync } from './src/services/cloudSync';
 import { SplashScreen, SPLASH_MS } from './src/screens/SplashScreen';
 import { AdventureScreen } from './src/screens/AdventureScreen';
 import { BattleScreen } from './src/screens/BattleScreen';
@@ -14,26 +19,31 @@ import { TrickScreen } from './src/screens/TrickScreen';
 import { MeetScreen } from './src/screens/MeetScreen';
 import { BossScreen } from './src/screens/BossScreen';
 import { ComicScreen } from './src/screens/ComicScreen';
+import { IntroScreen } from './src/screens/IntroScreen';
+import { NameModal } from './src/components/NameModal';
 import { ResultScreen } from './src/screens/ResultScreen';
 import { AlbumScreen } from './src/screens/AlbumScreen';
 import { HabitatScreen } from './src/screens/HabitatScreen';
 import { PlayroomScreen, MemoryGame, NameGame, SortGame, PLAY_QUIZ, PLAY_GAMES } from './src/screens/PlayroomScreen';
 import type { PlayGame } from './src/engine/playroom';
 import { useGame, type LevelUp } from './src/state/game';
-import { type EpisodeDef, type LevelDef } from './src/engine/levels';
-import { LEVEL_INTRO, EP_END, BOSS_LINES, REACT, withName, type Line } from './src/game/script';
+import { EPISODES, type EpisodeDef, type LevelDef } from './src/engine/levels';
+import { LEVEL_INTRO, EP_END, BOSS_LINES, REACT, COMIC, withName, type Line } from './src/game/script';
 import { CARDS, duelPool } from './src/game/display';
+import { RewardFlow, type Reward } from './src/components/three/RewardFlow';
 
 type Result = { level: LevelDef; won: boolean; stars: 0 | 1 | 2 | 3; xp: number; shells: number; newCards: number; title: string; line: string };
 
 type Screen =
   | { name: 'home' }
   | { name: 'album' }
+  | { name: 'settings' }
+  | { name: 'player' }
   | { name: 'habitat' }
   | { name: 'map'; message?: string }
   | { name: 'level'; level: LevelDef; key: number }
   | { name: 'result'; result: Result }
-  | { name: 'comic'; title: string; lines: Line[]; then: Screen }
+  | { name: 'comic'; title: string; lines: Line[]; then: Screen; bg?: number }
   | { name: 'chest'; ep: EpisodeDef; shells: number; gift: number }
   | { name: 'playroom' }
   | { name: 'play'; game: PlayGame; key: number }
@@ -41,7 +51,7 @@ type Screen =
 
 function levelUpText(up: LevelUp) {
   if (!up) return '';
-  return ` 🎉 Novi nivo ${up.level}! +${up.shells} 🐚${up.pearls ? ` i ${up.pearls} ⚪` : ''}, ribice su pune.`;
+  return ` Novi nivo ${up.level}! +${up.shells} 🐚${up.pearls ? ` i ${up.pearls} ⚪` : ''}, ribice su pune.`;
 }
 
 export default function App() {
@@ -50,13 +60,17 @@ export default function App() {
     Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black,
   });
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  // 3D otvaranje škrinje (i otkrivanje karata) preko ekrana; `then` ide kad se zatvori
+  const [reward, setReward] = useState<(Reward & { then: () => void }) | null>(null);
   const game = useGame();
   const [hydrated, setHydrated] = useState(() => useGame.persist.hasHydrated());
   const [minTimeDone, setMinTimeDone] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
     if (hydrated) return;
     return useGame.persist.onFinishHydration(() => setHydrated(true));
   }, [hydrated]);
+  useEffect(() => startCloudSync(), []);
   useEffect(() => {
     const t = setTimeout(() => setMinTimeDone(true), SPLASH_MS);
     return () => clearTimeout(t);
@@ -70,6 +84,32 @@ export default function App() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <SplashScreen ready={realReady} />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Uvodni video ide svaki put poslije loadera. Prvi put iza njega ide razgovor iz prve epizode
+  // (ime se upiše preko razgovora ako ga još nema), pa početna.
+  if (!introDone) {
+    const first = EPISODES[0];
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="light" hidden />
+        <IntroScreen
+          onDone={() => {
+            setIntroDone(true);
+            if (!game.seenComics?.includes(first.id)) {
+              game.markComicSeen(first.id);
+              setScreen({
+                name: 'comic',
+                title: `Epizoda ${first.number} — ${first.title.bs}`,
+                lines: COMIC[first.id],
+                bg: 0,
+                then: { name: 'home' },
+              });
+            }
+          }}
+        />
       </SafeAreaProvider>
     );
   }
@@ -104,8 +144,14 @@ export default function App() {
         onAlbum={() => setScreen({ name: 'album' })}
         onHabitat={() => setScreen({ name: 'habitat' })}
         onPlayroom={() => setScreen({ name: 'playroom' })}
+        onSettings={() => setScreen({ name: 'settings' })}
+        onProfile={() => setScreen({ name: 'player' })}
       />
     );
+  } else if (screen.name === 'player') {
+    content = <PlayerScreen onBack={() => setScreen({ name: 'home' })} />;
+  } else if (screen.name === 'settings') {
+    content = <SettingsScreen onBack={() => setScreen({ name: 'home' })} />;
   } else if (screen.name === 'album') {
     content = <AlbumScreen onBack={() => setScreen({ name: 'home' })} />;
   } else if (screen.name === 'habitat') {
@@ -123,7 +169,7 @@ export default function App() {
     const done = (stars: 0 | 1 | 2 | 3) => {
       const r = game.finishPlay(g, stars);
       const line = r.shells
-        ? `Nagradna igra: +${r.shells} 🐚 i +${r.xp} ⭐.${levelUpText(r.levelUp)}`
+        ? levelUpText(r.levelUp).trim() // nagrade se vide na daščicama ispod
         : stars
           ? 'Za danas su nagradne igre potrošene — ali svaka igra i dalje uči!'
           : 'Hajde još jednom, ide ti sve bolje!';
@@ -148,7 +194,7 @@ export default function App() {
     const info = PLAY_GAMES.find((x) => x.id === r.game)!;
     content = (
       <ResultScreen
-        title={`${info.icon} ${info.name}`}
+        title={info.name}
         line={withName(r.line, game.nickname)}
         won={r.stars > 0}
         stars={r.stars}
@@ -168,13 +214,27 @@ export default function App() {
         onPlay={play}
         onChest={(ep) => {
           const r = game.openEpisodeChest(ep.id, ep.rewardAnimal, ep.habitatGift, ep.pipHints);
-          if (r) setScreen({ name: 'chest', ep, shells: r.shells, gift: r.gift });
+          if (!r) return;
+          setReward({
+            kind: 'srebrna',
+            title: 'Srebrna škrinja!',
+            items: [{ n: r.shells + r.gift, icon: 'skoljka' }], // Katin poklon za stanište ide u iste školjke
+            cards: [ep.rewardAnimal],
+            then: () => setScreen({ name: 'chest', ep, shells: r.shells, gift: r.gift }),
+          });
         }}
         onBossChest={() => {
           const r = game.openBossChest();
           if (!r) return;
           const names = r.cards.map((id) => CARDS[id].ime.bs).join(', ');
-          toMap(`Zlatna škrinja: ${names}${r.newCard ? ` (nova: ${CARDS[r.newCard].ime.bs}!)` : ''} · +${r.shells} 🐚 · +${r.pearls} ⚪`);
+          setReward({
+            kind: 'zlatna',
+            title: 'Zlatna škrinja!',
+            items: [{ n: r.shells, icon: 'skoljka' }, { n: r.pearls, icon: 'biser' }],
+            cards: r.cards,
+            fresh: r.newCard ? [r.newCard] : [],
+            then: () => toMap(`Zlatna škrinja: ${names}${r.newCard ? ` (nova: ${CARDS[r.newCard].ime.bs}!)` : ''} · +${r.shells} 🐚 · +${r.pearls} ⚪`),
+          });
         }}
       />
     );
@@ -265,6 +325,7 @@ export default function App() {
             setScreen({
               name: 'comic',
               title: 'Brana je pala!',
+              bg: 3,
               lines: BOSS_LINES.win,
               then: {
                 name: 'result',
@@ -296,7 +357,12 @@ export default function App() {
     );
   } else if (screen.name === 'comic') {
     const next = screen.then;
-    content = <ComicScreen title={screen.title} lines={screen.lines} doneLabel="Dalje" onDone={() => setScreen(next)} />;
+    content = (
+      <>
+        <ComicScreen title={screen.title} lines={screen.lines} bg={MAP_BG[screen.bg ?? 0]} doneLabel="Dalje" onDone={() => setScreen(next)} />
+        {!game.nickname && <NameModal />}
+      </>
+    );
   } else if (screen.name === 'chest') {
     const { ep, shells, gift } = screen;
     const end = EP_END[ep.id];
@@ -316,6 +382,7 @@ export default function App() {
           setScreen({
             name: 'comic',
             title: `Kraj epizode ${ep.number}`,
+            bg: Math.max(0, EPISODES.findIndex((e) => e.id === ep.id)),
             lines: end.after,
             then: { name: 'map', message: 'Nova faza staništa je otvorena — uredi je na početnom ekranu!' },
           })
@@ -326,9 +393,20 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <View style={styles.root}>
-        {content}
-        <StatusBar style="dark" />
+      {/* poslije uvodnog videa igra polako izroni iz crnog (animacija samo pri prvom prikazu) */}
+      <View style={styles.black}>
+        <Animated.View style={styles.root} entering={FadeIn.duration(900)}>
+          {content}
+          <RewardFlow
+            reward={reward}
+            onDone={() => {
+              const then = reward?.then;
+              setReward(null);
+              then?.();
+            }}
+          />
+          <StatusBar style="dark" />
+        </Animated.View>
       </View>
     </SafeAreaProvider>
   );
@@ -336,4 +414,5 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  black: { flex: 1, backgroundColor: '#000' },
 });

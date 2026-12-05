@@ -44,6 +44,11 @@ export type GameState = {
   daily: Daily | null;
   /** Igraonica: koliko je puta danas igrana svaka mini igra */
   play: PlayDay | null;
+  /** uvodi (razgovori likova) koje je igrač već vidio — prikazuju se samo prvi put */
+  seenComics: string[];
+  /** stranica igrača: izabrani avatar (id karte) i okvir oko njega (game/profile.ts) */
+  avatar: string;
+  frame: string;
 
   tick: () => void;
   startLevel: (fish: number) => boolean;
@@ -66,6 +71,10 @@ export type GameState = {
   learn: (animals: readonly string[]) => { xp: number; ups: { id: string; level: KnowLevel }[] };
   claimDaily: (step: DailyStep) => DailyPrize | null;
   finishPlay: (game: PlayGame, stars: Stars) => { shells: number; xp: number; levelUp: LevelUp };
+  setNickname: (name: string) => void;
+  markComicSeen: (id: string) => void;
+  setAvatar: (id: string) => void;
+  setFrame: (id: string) => void;
   reset: () => void;
 };
 
@@ -84,6 +93,9 @@ const fresh = () => ({
   knowledge: {} as Record<string, Knowledge>,
   daily: null as Daily | null,
   play: null as PlayDay | null,
+  seenComics: [] as string[],
+  avatar: 'vidra',
+  frame: 'drvo',
 });
 
 /** +1 odigrana igra na dnevnoj stazi. */
@@ -106,6 +118,23 @@ function withXp(s: GameState, add: number) {
     } as Partial<GameState>,
     levelUp: up as LevelUp,
   };
+}
+
+// Polja koja se čuvaju (na uređaju i u nalogu) — sve osim funkcija.
+const SAVE_KEYS = [
+  'nickname', 'energy', 'xp', 'shells', 'pearls', 'cards', 'levels', 'chestsOpened', 'habitat', 'pipHints', 'boss', 'knowledge', 'daily', 'play', 'seenComics', 'avatar', 'frame',
+] as const;
+export type SaveData = Pick<GameState, (typeof SAVE_KEYS)[number]>;
+
+export function saveData(s: GameState): SaveData {
+  return Object.fromEntries(SAVE_KEYS.map((k) => [k, s[k]])) as SaveData;
+}
+
+/** Učitaj napredak iz naloga preko trenutnog (samo poznata polja). */
+export function importSave(data: Record<string, unknown>) {
+  const patch: Record<string, unknown> = {};
+  for (const k of SAVE_KEYS) if (k in data) patch[k] = data[k];
+  useGame.setState(patch as Partial<GameState>);
 }
 
 export const useGame = create<GameState>()(
@@ -264,14 +293,22 @@ export const useGame = create<GameState>()(
         return { shells: r.shells, xp: r.xp, levelUp };
       },
 
+      markComicSeen: (id) => {
+        const seen = get().seenComics ?? [];
+        if (!seen.includes(id)) set({ seenComics: [...seen, id] });
+      },
+      setNickname: (name) => set({ nickname: name.trim().slice(0, 16) }),
+      setAvatar: (id) => {
+        if (id === 'vidra' || get().cards[id]?.status === 'imam') set({ avatar: id }); // vidra (kao Vaske) je uvijek dostupna
+      },
+      setFrame: (id) => set({ frame: id }),
+
       reset: () => set(fresh()),
     }),
     {
       name: 'animiq-igrac-v1',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ nickname, energy, xp, shells, pearls, cards, levels, chestsOpened, habitat, pipHints, boss, knowledge, daily, play }) => ({
-        nickname, energy, xp, shells, pearls, cards, levels, chestsOpened, habitat, pipHints, boss, knowledge, daily, play,
-      }),
+      partialize: saveData,
     },
   ),
 );

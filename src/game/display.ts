@@ -21,11 +21,12 @@ export const EMOJI: Record<string, string> = {
   polarni_medvjed: '🐻‍❄️', klokan: '🦘',
 };
 
-export const STAT_INFO: Record<StatKey, { icon: string; label: string; unit: string }> = {
-  brzina: { icon: '⚡', label: 'Brzina', unit: 'km/h' },
-  tezina: { icon: '⚖️', label: 'Težina', unit: 'kg' },
-  duzina: { icon: '📏', label: 'Dužina', unit: 'm' },
-  zivot: { icon: '⏳', label: 'Životni vijek', unit: 'god' },
+// icon = ime Ionicons ikone (vektorska, ne emoji)
+export const STAT_INFO: Record<StatKey, { icon: 'flash' | 'barbell' | 'resize' | 'hourglass'; label: string; unit: string }> = {
+  brzina: { icon: 'flash', label: 'Brzina', unit: 'km/h' },
+  tezina: { icon: 'barbell', label: 'Težina', unit: 'kg' },
+  duzina: { icon: 'resize', label: 'Dužina', unit: 'm' },
+  zivot: { icon: 'hourglass', label: 'Životni vijek', unit: 'god' },
 };
 
 export const RARITY_LABEL: Record<Card['rijetkost'], string> = {
@@ -35,11 +36,12 @@ export const RARITY_LABEL: Record<Card['rijetkost'], string> = {
   legendarna: 'LEGENDARNA',
 };
 
+// Boje rijetkosti prate poleđine karata (assets/ui/karta-ledja-*): bronza, smaragd, ametist, zlato.
 export const RARITY_COLOR: Record<Card['rijetkost'], string> = {
-  obicna: '#9AA8A2',
-  rijetka: '#35A7FF',
-  epska: '#A96BE0',
-  legendarna: '#FFB223',
+  obicna: '#B8763A',
+  rijetka: '#2F9E5C',
+  epska: '#9050C8',
+  legendarna: '#E8A317',
 };
 
 export function fmt(v: number): string {
@@ -87,10 +89,10 @@ export const SET_LABEL: Record<Card['set'], string> = { prica: 'Priča', skriven
 export const BANK: BankItem[] = (bankData as any).pitanja;
 export const TRICKS: Record<string, TrickItem> = Object.fromEntries(((bankData as any).varke as TrickItem[]).filter((t) => !t.provjeriti).map((t) => [t.id, t]));
 export const ZONE_OF: Record<string, Zone | null> = Object.fromEntries((data as any).zivotinje.map((a: any) => [a.id, a.zona ?? null]));
-export const ZONE_LABEL: Record<Zone, { icon: string; bs: string }> = {
-  rijeka: { icon: '🏞️', bs: 'Rijeka' },
-  planina: { icon: '⛰️', bs: 'Planina' },
-  suma: { icon: '🌲', bs: 'Šuma' },
+export const ZONE_LABEL: Record<Zone, { bs: string }> = {
+  rijeka: { bs: 'Rijeka' },
+  planina: { bs: 'Planina' },
+  suma: { bs: 'Šuma' },
 };
 
 export const BALKAN_IDS = ALL_IDS.filter((id) => CARDS[id].regija === 'balkan');

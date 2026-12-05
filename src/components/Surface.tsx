@@ -11,7 +11,10 @@ const TEX = {
   parchmentFlat: require('../../assets/ui/tex-pergament-ravno.webp'),
   parchmentCardFlat: require('../../assets/ui/tex-pergament-kartica-ravno.webp'),
   wood: require('../../assets/ui/tex-drvo.webp'),
+  // Bez poderanih ivica: svijetla sredina, tamnije prema ćoškovima. Rasteže se na oblik (stretch).
+  parchmentGlow: require('../../assets/ui/tex-pergament-vinjeta.webp'),
 };
+const STRETCH: Partial<Record<keyof typeof TEX, true>> = { parchmentGlow: true };
 
 export function Surface({
   texture = 'parchment',
@@ -24,7 +27,7 @@ export function Surface({
 }) {
   return (
     <View style={[style, styles.clip]}>
-      <ImageBackground source={TEX[texture]} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      <ImageBackground source={TEX[texture]} resizeMode={STRETCH[texture] ? 'stretch' : 'cover'} style={StyleSheet.absoluteFill} />
       {children}
     </View>
   );

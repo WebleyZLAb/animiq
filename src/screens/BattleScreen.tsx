@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, ImageBackground, useWindowDimensions } from 'react-native';
+import { View, Pressable, StyleSheet, ImageBackground, useWindowDimensions } from 'react-native';
+import { Text } from '../components/AppText';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+import { vibrate } from '../state/settings';
 import { colors, fonts } from '../theme';
 import { CARDS, EP1_POOL, RARITY_COLOR, STAT_INFO, explainWin, randomFact, regionLabel, fmt } from '../game/display';
 import type { StatKey } from '../engine/cards';
@@ -15,6 +16,7 @@ import { UI } from '../components/ui';
 import { FactBanner } from '../components/FactBanner';
 import { Confetti } from '../components/Confetti';
 import { Portret } from '../components/Portret';
+import { Ionicons } from '@expo/vector-icons';
 
 export type DuelSpec = {
   id: string;
@@ -82,7 +84,7 @@ export function BattleScreen({
   function pick(stat: StatKey) {
     if (busy.current || over) return;
     busy.current = true;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    vibrate.hit();
     setChosen(stat);
     setTimeout(() => {
       const { state: next, result } = playRound(state, stat, CARDS, rng);
@@ -90,9 +92,9 @@ export function BattleScreen({
       onRound?.(result);
       if (result.outcome === 'player') {
         setConfettiKey((v) => v + 1);
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+        vibrate.success();
       } else if (result.outcome === 'riki') {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+        vibrate.warning();
       }
       const factCard = result.outcome === 'riki' ? result.rikiCard : rng() < 0.5 ? result.playerCard : result.rikiCard;
       setFact(`${CARDS[factCard].ime.bs}: ${randomFact(factCard)}`);
@@ -145,7 +147,7 @@ export function BattleScreen({
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.bar}>
           <Pressable onPress={onExit} style={styles.exit}>
-            <Text style={styles.exitText}>✕</Text>
+            <Ionicons name="close" size={22} style={styles.exitText} />
           </Pressable>
           <View style={styles.roundPill}>
             <Text style={styles.round} numberOfLines={1}>
@@ -159,8 +161,10 @@ export function BattleScreen({
         {header}
         {streakGoal && (
           <Text style={styles.goal}>
-            Cilj: 3 osvojene runde zaredom · niz {'🟢'.repeat(Math.min(3, currentStreak(state.history)))}
-            {'⚪'.repeat(3 - Math.min(3, currentStreak(state.history)))}
+            Cilj: 3 osvojene runde zaredom · niz{' '}
+            {[0, 1, 2].map((i) => (
+              <Ionicons key={i} name={i < Math.min(3, currentStreak(state.history)) ? 'ellipse' : 'ellipse-outline'} size={13} color={i < Math.min(3, currentStreak(state.history)) ? colors.leaf : '#fff'} />
+            ))}
           </Text>
         )}
         <TensionBar you={state.player.length} them={state.riki.length} />
@@ -183,16 +187,16 @@ export function BattleScreen({
               <Text style={styles.gemText}>◆</Text>
             </View>
             <View style={styles.deck}>
-              <Text style={styles.deckText}>🂠 {state.player.length}</Text>
+              <Text style={styles.deckText}><Ionicons name="layers" size={14} /> {state.player.length}</Text>
             </View>
           </View>
           <View style={styles.namePlate}>
-            <Text style={styles.namePaw}>🐾</Text>
+            <Ionicons name="paw" size={14} color="#4A2A10" style={styles.namePaw} />
             <View style={{ flex: 1, alignItems: 'center' }}>
               <Text style={styles.myName} numberOfLines={1}>{mine.ime.bs.toUpperCase()}</Text>
               <Text style={styles.myHome} numberOfLines={1}>{regionLabel(mine)}</Text>
             </View>
-            <Text style={styles.namePaw}>🐾</Text>
+            <Ionicons name="paw" size={14} color="#4A2A10" style={styles.namePaw} />
           </View>
           <View style={styles.stats}>
             {level.stats.map((k) => (
@@ -284,7 +288,7 @@ function StatTile({
         ]}
       >
         <View style={styles.tileIcon}>
-          <Text style={{ fontSize: 20 }}>{STAT_INFO[stat].icon}</Text>
+          <Ionicons name={STAT_INFO[stat].icon} size={20} color="#4A2A10" />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.tileLabel} numberOfLines={1}>{STAT_INFO[stat].label}</Text>
@@ -293,7 +297,7 @@ function StatTile({
             <Text style={styles.tileUnit}> {STAT_INFO[stat].unit}</Text>
           </Text>
         </View>
-        {outcome && <Text style={styles.tileMark}>{outcome === 'win' ? '✓' : '✗'}</Text>}
+        {outcome && <Ionicons name={outcome === 'win' ? 'checkmark' : 'close'} size={22} style={styles.tileMark} />}
       </Animated.View>
     </Pressable>
   );
@@ -311,7 +315,7 @@ const styles = StyleSheet.create({
     width: 42, height: 42, borderRadius: 12, backgroundColor: colors.coral, borderWidth: 3, borderColor: '#fff',
     alignItems: 'center', justifyContent: 'center', shadowColor: colors.coralDark, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0,
   },
-  exitText: { fontFamily: fonts.displayBold, fontSize: 20, color: '#fff' },
+  exitText: { color: '#fff' },
   roundPill: {
     flex: 1, alignItems: 'center', backgroundColor: '#1F5FA8', borderRadius: 999, borderWidth: 3, borderColor: '#fff', paddingVertical: 5, paddingHorizontal: 10,
   },
@@ -344,7 +348,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFDB6E', borderRadius: 12, borderWidth: 2, borderColor: '#E0A21C',
     marginTop: -16, marginHorizontal: 10, paddingHorizontal: 10, paddingVertical: 3,
   },
-  namePaw: { fontSize: 14, opacity: 0.6 },
+  namePaw: { opacity: 0.6 },
   myName: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.plaque, letterSpacing: 0.5 },
   myHome: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.wood, marginTop: -3 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 7 },
@@ -357,7 +361,7 @@ const styles = StyleSheet.create({
   tileLabel: { fontFamily: fonts.bodyBlack, fontSize: 11.5, color: 'rgba(255,255,255,0.92)' },
   tileValue: { fontFamily: fonts.displayBold, fontSize: 20, color: '#fff', ...outline },
   tileUnit: { fontFamily: fonts.bodyBlack, fontSize: 11, color: 'rgba(255,255,255,0.85)' },
-  tileMark: { fontFamily: fonts.displayBold, fontSize: 20, color: '#fff', ...outline },
+  tileMark: { color: '#fff', ...outline },
   vaskeRow: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 14, marginTop: 'auto', gap: 4 },
   hintBubble: {
     flex: 1, backgroundColor: colors.paper, borderRadius: 16, borderWidth: 3, borderColor: colors.wood, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12,

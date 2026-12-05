@@ -449,3 +449,14 @@ test('Igraonica: 3 nagradne igre po igri dnevno, pa za zabavu', () => {
   assert.equal(playReward(p, 'ime', 1).shells, 20);
   assert.equal(rewardedLeft(playDayFor(p, '2026-12-05'), 'memorija'), 3);
 });
+
+test('pismo: latinica u ćirilicu (dvoslovi, velika slova, strane riječi)', async () => {
+  const { toCyr, inPismo } = await import('./pismo.ts');
+  assert.equal(toCyr('Ljiljan i konj u džungli'), 'Љиљан и коњ у џунгли');
+  assert.equal(toCyr('LJUBAV NJEGA DŽEP'), 'ЉУБАВ ЊЕГА ЏЕП');
+  assert.equal(toCyr('Šef, Đurđica, Ćup, Žaba, Čaplja'), 'Шеф, Ђурђица, Ћуп, Жаба, Чапља');
+  assert.equal(toCyr('nadživjeti podžupan'), 'надживјети поджупан');
+  assert.equal(toCyr('Animiq daje XP · 110 km/h'), 'Animiq даје XP · 110 км/х');
+  assert.equal(inPismo('Vaske', 'lat'), 'Vaske');
+  assert.equal(toCyr('GOOGLE - USKORO, Apple'), 'GOOGLE - УСКОРО, Apple');
+});

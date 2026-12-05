@@ -2,12 +2,14 @@
 // izabere osobina okrene se i pokaže portret, ime i vrijednost te osobine.
 
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Image, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { colors, fonts } from '../theme';
 import type { StatKey } from '../engine/cards';
 import { CARDS, STAT_INFO, fmt } from '../game/display';
 import { Portret } from './Portret';
+import { CARD_BACK } from './ui';
 
 const W = 116;
 const H = 158;
@@ -32,9 +34,7 @@ export function FoeCard({ cardId, revealedStat }: { cardId: string; revealedStat
   return (
     <View style={styles.stage}>
       <Animated.View style={[styles.face, styles.back, backStyle]}>
-        <View style={styles.backInner}>
-          <Text style={styles.paw}>🐾</Text>
-        </View>
+        <Image source={CARD_BACK.obicna} style={styles.backImg} />
       </Animated.View>
       <Animated.View style={[styles.face, styles.front, frontStyle]}>
         <Portret id={cardId} size={W - 12} height={H - 12} radius={10} />
@@ -70,12 +70,8 @@ const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 6,
   },
-  back: { backgroundColor: '#1F4F9A', borderColor: '#F4F7FF', padding: 6 },
-  backInner: {
-    flex: 1, alignSelf: 'stretch', borderRadius: 8, borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)',
-    alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A63BA',
-  },
-  paw: { fontSize: 38, opacity: 0.9 },
+  back: { backgroundColor: '#5A3A1A', borderColor: '#4A2A10', padding: 0, overflow: 'hidden' },
+  backImg: { width: '100%', height: '100%', resizeMode: 'cover' },
   front: { backgroundColor: '#FFC93C', borderColor: '#FFE9A3', padding: 2 },
   plate: { position: 'absolute', left: 4, right: 4, bottom: 4, alignItems: 'center', backgroundColor: 'rgba(255,201,60,0.94)', borderRadius: 8, paddingVertical: 3 },
   name: { fontFamily: fonts.displayBold, fontSize: 12, color: colors.plaque },

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -21,11 +22,12 @@ const FACE: Record<VaskeMood, Pose> = {
   surprised: 'vaske-iznenadjen',
 };
 
-export function Vaske({ mood = 'idle', size = 76 }: { mood?: VaskeMood; size?: number }) {
+export function Vaske({ mood = 'idle', size = 76, still = false }: { mood?: VaskeMood; size?: number; still?: boolean }) {
   const bob = useSharedValue(0);
   const kick = useSharedValue(1);
 
   useEffect(() => {
+    if (still) return; // stoji mirno (npr. na kamenu na početnoj)
     bob.value = withRepeat(
       withSequence(
         withTiming(-7, { duration: 1100, easing: Easing.inOut(Easing.quad) }),
@@ -34,7 +36,7 @@ export function Vaske({ mood = 'idle', size = 76 }: { mood?: VaskeMood; size?: n
       -1,
       false,
     );
-  }, [bob]);
+  }, [bob, still]);
 
   useEffect(() => {
     if (mood === 'happy') {
@@ -65,7 +67,6 @@ export function SpeechBubble({ text }: { text: string }) {
   return (
     <View style={styles.bubble}>
       <Text style={styles.bubbleText}>{text}</Text>
-      <View style={styles.tail} />
     </View>
   );
 }
@@ -77,10 +78,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   bubble: {
-    flex: 1,
     backgroundColor: '#fff',
     borderWidth: 2,
-    borderColor: colors.line,
+    borderColor: 'rgba(74,42,16,0.55)', // tamniji rub da se balon i kružići vide i na bijeloj vodi
     borderRadius: 18,
     padding: 13,
   },
@@ -89,17 +89,5 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 20,
     color: colors.ink,
-  },
-  tail: {
-    position: 'absolute',
-    left: -9,
-    bottom: 14,
-    width: 14,
-    height: 14,
-    backgroundColor: '#fff',
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: colors.line,
-    transform: [{ rotate: '45deg' }],
   },
 });

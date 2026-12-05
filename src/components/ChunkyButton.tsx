@@ -1,7 +1,9 @@
 import React from 'react';
-import { Pressable, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { Text } from './AppText';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { vibrate } from '../state/settings';
+import { withIcons } from './IconText';
 import { colors, fonts, radii } from '../theme';
 
 type Variant = 'leaf' | 'sun' | 'ghost' | 'coral' | 'sky' | 'violet';
@@ -51,7 +53,7 @@ export function ChunkyButton({
         pressed.value = withTiming(0, { duration: 90 });
       }}
       onPress={() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        vibrate.tap();
         onPress();
       }}
       style={style}
@@ -67,7 +69,7 @@ export function ChunkyButton({
         ]}
       >
         {icon ? <Text style={styles.icon}>{icon}</Text> : null}
-        <Text style={[styles.label, { color: disabled ? '#8A8578' : p.fg }]}>{label}</Text>
+        <Text style={[styles.label, { color: disabled ? '#8A8578' : p.fg }]}>{withIcons(label, 18)}</Text>
       </Animated.View>
     </Pressable>
   );
