@@ -51,17 +51,25 @@ export default function App() {
   });
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const game = useGame();
-  const [splashDone, setSplashDone] = useState(false);
+  const [hydrated, setHydrated] = useState(() => useGame.persist.hasHydrated());
+  const [minTimeDone, setMinTimeDone] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setSplashDone(true), SPLASH_MS);
+    if (hydrated) return;
+    return useGame.persist.onFinishHydration(() => setHydrated(true));
+  }, [hydrated]);
+  useEffect(() => {
+    const t = setTimeout(() => setMinTimeDone(true), SPLASH_MS);
     return () => clearTimeout(t);
   }, []);
 
-  if (!fontsLoaded || !splashDone) {
+  // Stvarna spremnost: fontovi I učitan sačuvani napredak iz uređaja (svježa ili stara igra —
+  // u oba slučaja se čeka pravo stanje), a ekran se ne mijenja prije minimalnog trajanja loadera.
+  const realReady = fontsLoaded && hydrated;
+  if (!realReady || !minTimeDone) {
     return (
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <SplashScreen ready={fontsLoaded} />
+        <SplashScreen ready={realReady} />
       </SafeAreaProvider>
     );
   }

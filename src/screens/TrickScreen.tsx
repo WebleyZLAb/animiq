@@ -16,6 +16,7 @@ import { REACT, SPEAKER, type Line } from '../game/script';
 import { Lik } from '../components/Lik';
 import { useGame } from '../state/game';
 import { Portret } from '../components/Portret';
+import { Surface } from '../components/Surface';
 
 export function TrickScreen({
   statements,
@@ -75,8 +76,10 @@ export function TrickScreen({
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.bar}>
-        <Pressable onPress={onExit} style={styles.iconBtn}>
-          <Text style={styles.iconBtnText}>✕</Text>
+        <Pressable onPress={onExit} style={styles.iconBtnWrap}>
+          <Surface texture="parchment" style={styles.iconBtn}>
+            <Text style={styles.iconBtnText}>✕</Text>
+          </Surface>
         </Pressable>
         <Text style={styles.title}>Rikijeva varka · {i + 1}/{items.length}</Text>
         <Text style={styles.mistakes}>{'❌'.repeat(mistakes)}</Text>
@@ -90,11 +93,11 @@ export function TrickScreen({
 
       <View style={styles.stage}>
         <Lik who="riki" pose={answered ? (right ? 'riki-ljut' : 'riki-moje') : 'riki-laze'} size={150} />
-        <View style={styles.claim}>
+        <Surface texture="parchment" style={styles.claim}>
           <Text style={styles.claimWho}>Riki tvrdi:</Text>
           <Text style={styles.claimText}>„{t.bs}“</Text>
           <Portret id={t.zivotinja} size={84} style={{ alignSelf: 'center', marginTop: 6 }} />
-        </View>
+        </Surface>
         {pipHint === t.id && !answered && (
           <Text style={styles.pip}>{SPEAKER.pip.emoji} Pip (sneno): „Mmm... mislim da je ovo stvarno tačno...“</Text>
         )}
@@ -107,13 +110,13 @@ export function TrickScreen({
         </View>
       ) : (
         <View style={styles.footer}>
-          <View style={[styles.answer, { borderColor: right ? colors.leaf : colors.coral }]}>
+          <Surface texture="parchment" style={[styles.answer, { borderColor: right ? colors.leaf : colors.coral }]}>
             <Text style={styles.answerWho}>
               {SPEAKER[after.who].emoji} {SPEAKER[after.who].name}
             </Text>
             <Text style={styles.answerText}>{after.text}</Text>
             {!t.istina && right && <Text style={styles.rikiLine}>🦝 {REACT.rikiCaught()}</Text>}
-          </View>
+          </Surface>
           <ChunkyButton label={i + 1 >= items.length ? 'Kraj' : 'Dalje'} onPress={next} variant="sun" />
         </View>
       )}
@@ -123,23 +126,24 @@ export function TrickScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FFF1E4' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingTop: 6 },
-  iconBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-  iconBtnText: { fontSize: 18, color: colors.inkSoft },
-  title: { flex: 1, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, color: colors.inkSoft },
+  iconBtnWrap: {},
+  iconBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, borderColor: colors.wood, alignItems: 'center', justifyContent: 'center' },
+  iconBtnText: { fontSize: 16, color: colors.plaque, fontFamily: fonts.bodyBlack },
+  title: { flex: 1, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, color: colors.woodText },
   mistakes: { width: 60, textAlign: 'right', fontSize: 12 },
-  intro: { fontFamily: fonts.body, fontSize: 15, color: colors.inkSoft, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 },
+  intro: { fontFamily: fonts.body, fontSize: 15, color: colors.woodText, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 },
   stage: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, paddingHorizontal: 18 },
   riki: { alignSelf: 'center' },
-  claim: { alignSelf: 'stretch', backgroundColor: '#fff', borderRadius: radii.lg, borderWidth: 3, borderColor: colors.sun, padding: 18, alignItems: 'center', gap: 6 },
+  claim: { alignSelf: 'stretch', borderRadius: radii.lg, borderWidth: 3, borderColor: colors.sun, padding: 18, alignItems: 'center', gap: 6 },
   claimWho: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
   claimText: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30, color: colors.ink, textAlign: 'center' },
   claimAnimal: { fontSize: 34 },
   pip: { fontFamily: fonts.body, fontSize: 14, color: colors.violetDark, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 10, padding: 18 },
   footer: { padding: 18, gap: 10 },
-  answer: { backgroundColor: '#fff', borderRadius: radii.lg, borderWidth: 3, padding: 14, gap: 4 },
+  answer: { borderRadius: radii.lg, borderWidth: 3, padding: 14, gap: 4 },
   answerWho: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.inkSoft },
   answerText: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.ink },
   rikiLine: { fontFamily: fonts.body, fontSize: 14, color: colors.sunDark, marginTop: 4 },

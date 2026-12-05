@@ -4,7 +4,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { fonts } from '../theme';
+import { colors, fonts } from '../theme';
 import type { StatKey } from '../engine/cards';
 import { CARDS, STAT_INFO, fmt } from '../game/display';
 import { Portret } from './Portret';
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   paw: { fontSize: 38, opacity: 0.9 },
   front: { backgroundColor: '#FFC93C', borderColor: '#FFE9A3', padding: 2 },
   plate: { position: 'absolute', left: 4, right: 4, bottom: 4, alignItems: 'center', backgroundColor: 'rgba(255,201,60,0.94)', borderRadius: 8, paddingVertical: 3 },
-  name: { fontFamily: fonts.displayBold, fontSize: 12, color: '#4A2E12' },
+  name: { fontFamily: fonts.displayBold, fontSize: 12, color: colors.plaque },
   val: { fontFamily: fonts.displayBold, fontSize: 21, color: '#fff', ...outline },
   unit: { fontFamily: fonts.displayBold, fontSize: 12, color: '#fff' },
 });

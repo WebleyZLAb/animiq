@@ -1,16 +1,20 @@
 // Album (kolekcije.md): setovi Priča / Skriveni / Početne. Karta: imam · viđena (silueta) · nepoznata.
+// Izgled po konceptu (concept-art/album-v1.png): drveno-pergamentni "atlas", ukupan napredak gore,
+// tabovi setova, mreža karata sa okvirom po rijetkosti na stranici pergamenta.
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Modal } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, Modal, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts, radii, woodPanel } from '../theme';
 import { TopHud } from '../components/TopHud';
 import { ChunkyButton } from '../components/ChunkyButton';
+import { ICON } from '../components/ui';
 import { useGame } from '../state/game';
 import { knowLevel, KNOWN_AT, MASTERED_AT, MASTERED_DAYS } from '../engine/knowledge';
 import { STAT_KEYS, type Card } from '../engine/cards';
 import { CARDS, ALL_IDS, EMOJI, STAT_INFO, RARITY_LABEL, RARITY_COLOR, SET_LABEL, fmt, endangeredNote } from '../game/display';
 import { Portret } from '../components/Portret';
+import { Surface } from '../components/Surface';
 
 const SETS: Card['set'][] = ['prica', 'skriveni', 'pocetni'];
 
@@ -20,6 +24,8 @@ function idsOf(set: Card['set']) {
   );
 }
 
+const ALL_BALKAN_IDS = SETS.flatMap(idsOf);
+
 export function AlbumScreen({ onBack }: { onBack: () => void }) {
   const cards = useGame((s) => s.cards);
   const knowledge = useGame((s) => s.knowledge);
@@ -27,59 +33,77 @@ export function AlbumScreen({ onBack }: { onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const ids = idsOf(set);
   const have = ids.filter((id) => cards[id]?.status === 'imam').length;
+  const totalHave = ALL_BALKAN_IDS.filter((id) => cards[id]?.status === 'imam').length;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <TopHud onBack={onBack} />
-      <Text style={styles.title}>📒 Album · Balkan</Text>
+
+      <Surface texture="parchmentFlat" style={styles.plaque}>
+        <Image source={ICON.album} style={styles.plaqueIcon} />
+        <Text style={styles.plaqueTitle}>ALBUM · BALKAN</Text>
+        <View style={styles.plaqueRow}>
+          <View style={styles.track}>
+            <View style={[styles.fill, { width: `${(totalHave / ALL_BALKAN_IDS.length) * 100}%` }]} />
+          </View>
+          <Text style={styles.plaqueNum}>
+            {totalHave}/{ALL_BALKAN_IDS.length}
+          </Text>
+        </View>
+      </Surface>
 
       <View style={styles.tabs}>
         {SETS.map((s) => {
           const n = idsOf(s).filter((id) => cards[id]?.status === 'imam').length;
           return (
-            <Pressable key={s} onPress={() => setSet(s)} style={[styles.tab, s === set && styles.tabOn]}>
-              <Text style={[styles.tabText, s === set && styles.tabTextOn]}>
-                {SET_LABEL[s]} {n}/{idsOf(s).length}
-              </Text>
+            <Pressable key={s} onPress={() => setSet(s)} style={styles.tabWrap}>
+              <Surface texture={s === set ? 'wood' : 'parchmentFlat'} style={styles.tab}>
+                <Text style={[styles.tabText, s === set && styles.tabTextOn]}>
+                  {SET_LABEL[s]} {n}/{idsOf(s).length}
+                </Text>
+              </Surface>
             </Pressable>
           );
         })}
       </View>
 
-      <View style={styles.progress}>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${(have / ids.length) * 100}%` }]} />
-        </View>
-        <Text style={styles.progressText}>
+      <Surface texture="parchment" style={styles.page}>
+        <Text style={styles.pageNote}>
           {have === ids.length ? 'Set je kompletan! 🎉' : `Skupljeno ${have} od ${ids.length}`}
         </Text>
-      </View>
 
-      <ScrollView contentContainerStyle={styles.grid}>
-        {ids.map((id) => {
-          const c = CARDS[id];
-          const st = cards[id]?.status;
-          const known = st === 'imam';
-          return (
-            <Pressable
-              key={id}
-              onPress={() => setOpen(id)}
-              style={[styles.card, { borderColor: known ? RARITY_COLOR[c.rijetkost] : colors.line }, !st && styles.cardUnknown, known && knowLevel(knowledge[id]) === 'savladana' && styles.cardMastered]}
-            >
-              {st ? <Portret id={id} size={64} silhouette={!known} /> : <Text style={styles.emoji}>❔</Text>}
-              <Text style={styles.name} numberOfLines={1}>
-                {st ? c.ime.bs : '???'}
-              </Text>
-              {known && (
-                <Text style={[styles.rarity, { color: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
-              )}
-              {known && (cards[id]?.count ?? 0) > 1 && <Text style={styles.count}>×{cards[id].count}</Text>}
-              {known && endangeredNote(id) && <Text style={styles.badgeMini}>🛡️</Text>}
-              {known && knowLevel(knowledge[id]) !== 'nova' && <Text style={styles.know}>{knowLevel(knowledge[id]) === 'savladana' ? '🏅' : '⭐'}</Text>}
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        <ScrollView contentContainerStyle={styles.grid}>
+          {ids.map((id) => {
+            const c = CARDS[id];
+            const st = cards[id]?.status;
+            const known = st === 'imam';
+            const mastered = known && knowLevel(knowledge[id]) === 'savladana';
+            return (
+              <Pressable key={id} onPress={() => setOpen(id)} style={styles.cardWrap}>
+                <Surface
+                  texture="parchmentCard"
+                  style={[styles.card, { borderColor: known ? RARITY_COLOR[c.rijetkost] : colors.line }, mastered && styles.cardMastered]}
+                >
+                  {!st && <View style={styles.unknownTint} pointerEvents="none" />}
+                  {mastered && <View style={styles.masteredTint} pointerEvents="none" />}
+                  {st ? <Portret id={id} size={64} silhouette={!known} /> : <Text style={styles.emoji}>❔</Text>}
+                  <Text style={styles.name} numberOfLines={1}>
+                    {st ? c.ime.bs : '???'}
+                  </Text>
+                  {known && (
+                    <Text style={[styles.rarity, { color: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
+                  )}
+                  {known && (cards[id]?.count ?? 0) > 1 && <Text style={styles.count}>×{cards[id].count}</Text>}
+                  {known && endangeredNote(id) && <Text style={styles.badgeMini}>🛡️</Text>}
+                  {known && knowLevel(knowledge[id]) !== 'nova' && (
+                    <Text style={styles.know}>{knowLevel(knowledge[id]) === 'savladana' ? '🏅' : '⭐'}</Text>
+                  )}
+                </Surface>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </Surface>
 
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(null)}>
@@ -96,54 +120,58 @@ function CardDetail({ id, status, onClose }: { id: string; status?: 'imam' | 'vi
 
   if (status !== 'imam') {
     return (
-      <Pressable style={styles.sheet}>
-        {status ? <Portret id={id} size={150} silhouette style={{ alignSelf: 'center' }} /> : <Text style={styles.bigEmoji}>❔</Text>}
-        <Text style={styles.sheetName}>{status ? c.ime.bs : 'Nepoznata životinja'}</Text>
-        <Text style={styles.hint}>
-          {status
-            ? 'Vidio si je u duelu, ali je još nemaš. Igraj dalje i možda je dobiješ!'
-            : c.set === 'skriveni'
-              ? 'Skrivena karta — pojavljuje se u škrinjama i posebnim izazovima.'
-              : `Čeka te u ${c.epizoda ? `epizodi ${c.epizoda}` : 'avanturi'}.`}
-        </Text>
-        <ChunkyButton label="Zatvori" variant="ghost" onPress={onClose} />
+      <Pressable>
+        <Surface texture="parchment" style={styles.sheet}>
+          {status ? <Portret id={id} size={150} silhouette style={{ alignSelf: 'center' }} /> : <Text style={styles.bigEmoji}>❔</Text>}
+          <Text style={styles.sheetName}>{status ? c.ime.bs : 'Nepoznata životinja'}</Text>
+          <Text style={styles.hint}>
+            {status
+              ? 'Vidio si je u duelu, ali je još nemaš. Igraj dalje i možda je dobiješ!'
+              : c.set === 'skriveni'
+                ? 'Skrivena karta — pojavljuje se u škrinjama i posebnim izazovima.'
+                : `Čeka te u ${c.epizoda ? `epizodi ${c.epizoda}` : 'avanturi'}.`}
+          </Text>
+          <ChunkyButton label="Zatvori" variant="ghost" onPress={onClose} />
+        </Surface>
       </Pressable>
     );
   }
 
   return (
-    <Pressable style={[styles.sheet, { borderColor: RARITY_COLOR[c.rijetkost] }]}>
-      <ScrollView contentContainerStyle={{ gap: 10, alignItems: 'stretch' }}>
-        <Portret id={id} size={200} style={{ alignSelf: 'center', borderWidth: 4, borderColor: RARITY_COLOR[c.rijetkost] }} />
-        <Text style={styles.sheetName}>{c.ime.bs}</Text>
-        <Text style={[styles.rarityBig, { backgroundColor: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
-        <KnowLine id={id} />
-        {note && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeTitle}>🛡️ Ugrožena vrsta</Text>
-            <Text style={styles.badgeText}>{note}</Text>
-          </View>
-        )}
-        <View style={styles.stats}>
-          {STAT_KEYS.map((k) => (
-            <View key={k} style={styles.statRow}>
-              <Text style={styles.statLabel}>
-                {STAT_INFO[k].icon} {STAT_INFO[k].label}
-              </Text>
-              <Text style={styles.statValue}>
-                {c.procjena[k] ? '~' : ''}
-                {fmt(c.stats[k])} {STAT_INFO[k].unit}
-              </Text>
+    <Pressable>
+      <Surface texture="parchment" style={[styles.sheet, { borderColor: RARITY_COLOR[c.rijetkost] }]}>
+        <ScrollView contentContainerStyle={{ gap: 10, alignItems: 'stretch' }}>
+          <Portret id={id} size={200} style={{ alignSelf: 'center', borderWidth: 4, borderColor: RARITY_COLOR[c.rijetkost] }} />
+          <Text style={styles.sheetName}>{c.ime.bs}</Text>
+          <Text style={[styles.rarityBig, { backgroundColor: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
+          <KnowLine id={id} />
+          {note && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeTitle}>🛡️ Ugrožena vrsta</Text>
+              <Text style={styles.badgeText}>{note}</Text>
             </View>
+          )}
+          <View style={styles.stats}>
+            {STAT_KEYS.map((k) => (
+              <View key={k} style={styles.statRow}>
+                <Text style={styles.statLabel}>
+                  {STAT_INFO[k].icon} {STAT_INFO[k].label}
+                </Text>
+                <Text style={styles.statValue}>
+                  {c.procjena[k] ? '~' : ''}
+                  {fmt(c.stats[k])} {STAT_INFO[k].unit}
+                </Text>
+              </View>
+            ))}
+          </View>
+          {c.cinjenice.map((f, i) => (
+            <Text key={i} style={styles.fact}>
+              💡 {f.bs}
+            </Text>
           ))}
-        </View>
-        {c.cinjenice.map((f, i) => (
-          <Text key={i} style={styles.fact}>
-            💡 {f.bs}
-          </Text>
-        ))}
-        <ChunkyButton label="Zatvori" variant="ghost" onPress={onClose} />
-      </ScrollView>
+          <ChunkyButton label="Zatvori" variant="ghost" onPress={onClose} />
+        </ScrollView>
+      </Surface>
     </Pressable>
   );
 }
@@ -162,33 +190,44 @@ function KnowLine({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  cardMastered: { borderColor: colors.gold, backgroundColor: '#FFF8DC', borderWidth: 4 },
+  safe: { flex: 1, backgroundColor: colors.bg },
+  plaque: {
+    marginHorizontal: 14, marginTop: 4, backgroundColor: colors.paper, ...woodPanel('md'),
+    paddingHorizontal: 12, paddingVertical: 8, gap: 4, alignItems: 'center',
+  },
+  plaqueIcon: { position: 'absolute', left: 8, top: 6, width: 32, height: 32, resizeMode: 'contain' },
+  plaqueTitle: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.plaque, letterSpacing: 0.5 },
+  plaqueRow: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' },
+  track: { flex: 1, height: 12, backgroundColor: '#E2D3B8', borderRadius: radii.pill, overflow: 'hidden', borderWidth: 1.5, borderColor: '#C9B08A' },
+  fill: { height: '100%', backgroundColor: colors.leaf },
+  plaqueNum: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.plaque },
+  tabs: { flexDirection: 'row', gap: 6, paddingHorizontal: 12, marginTop: 10 },
+  tabWrap: { flex: 1 },
+  tab: { paddingVertical: 8, borderRadius: radii.pill, borderWidth: 2.5, borderColor: colors.wood, alignItems: 'center' },
+  tabText: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.plaque },
+  tabTextOn: { color: colors.paper },
+  page: {
+    flex: 1, marginHorizontal: 12, marginTop: 10, marginBottom: 10, backgroundColor: colors.paper, ...woodPanel('md'),
+    paddingTop: 8, overflow: 'hidden',
+  },
+  pageNote: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.sunDark, textAlign: 'center' },
   know: { position: 'absolute', top: 4, left: 6, fontSize: 13 },
   knowLine: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark, textAlign: 'center' },
-  safe: { flex: 1, backgroundColor: colors.paper },
-  title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, textAlign: 'center', marginTop: 6 },
-  tabs: { flexDirection: 'row', gap: 6, paddingHorizontal: 12, marginTop: 10 },
-  tab: { flex: 1, paddingVertical: 8, borderRadius: radii.pill, backgroundColor: '#fff', borderWidth: 2, borderColor: colors.line, alignItems: 'center' },
-  tabOn: { backgroundColor: colors.sky, borderColor: colors.skyDark },
-  tabText: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.inkSoft },
-  tabTextOn: { color: '#fff' },
-  progress: { paddingHorizontal: 16, marginTop: 10, gap: 4 },
-  track: { height: 12, backgroundColor: colors.line, borderRadius: radii.pill, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.leaf },
-  progressText: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.inkSoft, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 12, justifyContent: 'center' },
-  card: { width: '30%', aspectRatio: 0.78, backgroundColor: '#fff', borderRadius: radii.md, borderWidth: 3, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 },
-  cardUnknown: { backgroundColor: '#EFE9DC' },
+  cardWrap: { width: '30%' },
+  card: { width: '100%', aspectRatio: 0.78, borderRadius: radii.md, borderWidth: 3, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 },
+  unknownTint: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(40,30,10,0.18)' },
+  cardMastered: { borderColor: colors.gold, borderWidth: 4 },
+  masteredTint: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,214,107,0.35)' },
   emoji: { fontSize: 40 },
-  silhouette: { opacity: 0.18 },
   name: { fontFamily: fonts.display, fontSize: 13, color: colors.ink },
   rarity: { fontFamily: fonts.bodyBlack, fontSize: 9 },
   count: { position: 'absolute', top: 4, right: 6, fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.inkSoft },
   badgeMini: { position: 'absolute', top: 4, left: 6, fontSize: 12 },
   backdrop: { flex: 1, backgroundColor: 'rgba(14,42,36,0.55)', justifyContent: 'center', padding: 20 },
-  sheet: { maxHeight: '88%', backgroundColor: '#fff', borderRadius: radii.lg, borderWidth: 4, borderColor: colors.line, padding: 18, gap: 10, alignItems: 'stretch' },
+  sheet: { maxHeight: '88%', backgroundColor: colors.paper, borderRadius: radii.lg, borderWidth: 4, borderColor: colors.wood, padding: 18, gap: 10, alignItems: 'stretch' },
   bigEmoji: { fontSize: 72, textAlign: 'center' },
-  sheetName: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.ink, textAlign: 'center' },
+  sheetName: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.plaque, textAlign: 'center' },
   rarityBig: { alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 11, color: '#fff', paddingHorizontal: 10, paddingVertical: 3, borderRadius: radii.pill, overflow: 'hidden' },
   hint: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, textAlign: 'center', lineHeight: 20 },
   badge: { backgroundColor: '#FFF0F0', borderRadius: radii.sm, borderWidth: 2, borderColor: colors.coral, padding: 10, gap: 2 },

@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts, radii, woodPanel } from '../theme';
 import { TopHud } from '../components/TopHud';
 import { useGame } from '../state/game';
 import { CARDS, EMOJI, HABITAT_PHASES, habitatPhaseOpen } from '../game/display';
@@ -12,6 +12,7 @@ import { SPEAKER, type Speaker } from '../game/script';
 import { elementFact, needsFromData, phaseAnimals, phaseComplete, residents, type HabitatPhase } from '../engine/habitat';
 import animals from '../data/animals.json';
 import { Portret } from '../components/Portret';
+import { Surface } from '../components/Surface';
 
 const PHASES: HabitatPhase[] = HABITAT_PHASES.slice(0, 3);
 const NEEDS = needsFromData(animals as any);
@@ -71,11 +72,13 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
   const tabs = (
     <View style={styles.tabs}>
       {PHASES.map((p, i) => (
-        <Pressable key={p.faza} onPress={() => { setTab(i); setSaid(null); }} style={[styles.tab, i === tab && styles.tabOn]}>
-          <Text style={[styles.tabText, i === tab && styles.tabTextOn]}>
-            {habitatPhaseOpen(p.faza, chestsOpened) ? (phaseComplete(p, placed) ? '✅ ' : '') : '🔒 '}
-            {p.naziv.bs}
-          </Text>
+        <Pressable key={p.faza} onPress={() => { setTab(i); setSaid(null); }} style={styles.tabWrap}>
+          <Surface texture={i === tab ? 'wood' : 'parchmentFlat'} style={styles.tab}>
+            <Text style={[styles.tabText, i === tab && styles.tabTextOn]}>
+              {habitatPhaseOpen(p.faza, chestsOpened) ? (phaseComplete(p, placed) ? '✅ ' : '') : '🔒 '}
+              {p.naziv.bs}
+            </Text>
+          </Surface>
         </Pressable>
       ))}
     </View>
@@ -86,12 +89,14 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <TopHud onBack={onBack} />
         {tabs}
-        <View style={styles.locked}>
-          <Text style={styles.lockIcon}>🔒</Text>
-          <Text style={styles.title}>Stanište · {PHASE.naziv.bs}</Text>
-          <Text style={styles.hint}>
-            Ova faza se otvara kad završiš Epizodu {PHASE.faza} i otvoriš njenu škrinju. {SPEAKER[HOST[tab]].emoji} {SPEAKER[HOST[tab]].name} te čeka!
-          </Text>
+        <View style={styles.lockedWrap}>
+          <Surface texture="parchment" style={styles.locked}>
+            <Text style={styles.lockIcon}>🔒</Text>
+            <Text style={styles.title}>Stanište · {PHASE.naziv.bs}</Text>
+            <Text style={styles.hint}>
+              Ova faza se otvara kad završiš Epizodu {PHASE.faza} i otvoriš njenu škrinju. {SPEAKER[HOST[tab]].emoji} {SPEAKER[HOST[tab]].name} te čeka!
+            </Text>
+          </Surface>
         </View>
       </SafeAreaView>
     );
@@ -122,11 +127,13 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
         </View>
 
         {said && (
-          <Pressable style={styles.say} onPress={() => setSaid(null)}>
-            <Text style={styles.sayWho}>
-              {SPEAKER[said.who].emoji} {SPEAKER[said.who].name}
-            </Text>
-            <Text style={styles.sayText}>{said.text}</Text>
+          <Pressable onPress={() => setSaid(null)}>
+            <Surface texture="parchmentFlat" style={styles.say}>
+              <Text style={styles.sayWho}>
+                {SPEAKER[said.who].emoji} {SPEAKER[said.who].name}
+              </Text>
+              <Text style={styles.sayText}>{said.text}</Text>
+            </Surface>
           </Pressable>
         )}
 
@@ -137,7 +144,7 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
             const has = owned.includes(a);
             const lives = living.includes(a);
             return (
-              <View key={a} style={[styles.need, lives && styles.needLives]}>
+              <Surface key={a} texture="parchment" style={[styles.need, lives && styles.needLives]}>
                 <Portret id={a} size={44} silhouette={!has} />
                 <Text style={styles.needName}>{has ? CARDS[a].ime.bs : '???'}</Text>
                 {NEEDS[a].map((el) => (
@@ -147,7 +154,7 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
                 ))}
                 {lives && <Text style={styles.needLivesText}>Živi ovdje!</Text>}
                 {!has && <Text style={styles.needItem}>Treba ti karta</Text>}
-              </View>
+              </Surface>
             );
           })}
         </View>
@@ -158,17 +165,14 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
           const isPlaced = placed.includes(e.id);
           const canPay = shells >= e.cijena;
           return (
-            <Pressable
-              key={e.id}
-              disabled={isPlaced || !canPay}
-              onPress={() => onBuy(e.id)}
-              style={[styles.item, isPlaced && styles.itemPlaced, !isPlaced && !canPay && styles.itemPoor]}
-            >
-              <Text style={styles.itemIcon}>{ICON[e.id] ?? '✨'}</Text>
-              <Text style={styles.itemName}>{e.bs}</Text>
-              <Text style={[styles.itemPrice, isPlaced && { color: colors.leafDark }]}>
-                {isPlaced ? '✓ Postavljeno' : `${e.cijena} 🐚`}
-              </Text>
+            <Pressable key={e.id} disabled={isPlaced || !canPay} onPress={() => onBuy(e.id)}>
+              <Surface texture="parchmentFlat" style={[styles.item, isPlaced && styles.itemPlaced, !isPlaced && !canPay && styles.itemPoor]}>
+                <Text style={styles.itemIcon}>{ICON[e.id] ?? '✨'}</Text>
+                <Text style={styles.itemName}>{e.bs}</Text>
+                <Text style={[styles.itemPrice, isPlaced && { color: colors.leafDark }]}>
+                  {isPlaced ? '✓ Postavljeno' : `${e.cijena} 🐚`}
+                </Text>
+              </Surface>
             </Pressable>
           );
         })}
@@ -181,15 +185,16 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#CDEFE3' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   tabs: { flexDirection: 'row', gap: 6, paddingHorizontal: 12, marginTop: 8 },
-  tab: { flex: 1, paddingVertical: 7, paddingHorizontal: 4, borderRadius: radii.pill, backgroundColor: '#fff', borderWidth: 2, borderColor: colors.line, alignItems: 'center' },
-  tabOn: { backgroundColor: colors.leaf, borderColor: colors.leafDark },
-  tabText: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.inkSoft, textAlign: 'center' },
-  tabTextOn: { color: '#fff' },
+  tabWrap: { flex: 1 },
+  tab: { paddingVertical: 7, paddingHorizontal: 4, borderRadius: radii.pill, borderWidth: 2.5, borderColor: colors.wood, alignItems: 'center' },
+  tabText: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.plaque, textAlign: 'center' },
+  tabTextOn: { color: colors.paper },
   body: { padding: 14, gap: 10, paddingBottom: 30 },
   title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, textAlign: 'center' },
-  locked: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },
+  lockedWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  locked: { alignItems: 'center', padding: 28, gap: 12, ...woodPanel('lg') },
   lockIcon: { fontSize: 56 },
   hint: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, textAlign: 'center', lineHeight: 20 },
   scene: { backgroundColor: '#A8D97A', borderRadius: radii.lg, borderWidth: 3, borderColor: '#7DB656', overflow: 'hidden' },
@@ -201,20 +206,20 @@ const styles = StyleSheet.create({
   water: { backgroundColor: '#5BB8E8', paddingVertical: 18, alignItems: 'center' },
   residents: { fontSize: 34 },
   sceneSub: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.ink, textAlign: 'center', paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.5)' },
-  say: { backgroundColor: '#fff', borderRadius: radii.md, borderWidth: 2, borderColor: colors.sun, padding: 12, gap: 4 },
+  say: { borderRadius: radii.md, borderWidth: 3, borderColor: colors.sun, padding: 12, gap: 4 },
   sayWho: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
   sayText: { fontFamily: fonts.body, fontSize: 14.5, color: colors.ink, lineHeight: 20 },
   section: { fontFamily: fonts.display, fontSize: 17, color: colors.ink, marginTop: 6 },
   needs: { flexDirection: 'row', gap: 8 },
-  need: { flex: 1, backgroundColor: '#fff', borderRadius: radii.md, borderWidth: 2, borderColor: colors.line, padding: 8, alignItems: 'center', gap: 2 },
-  needLives: { borderColor: colors.leaf, backgroundColor: colors.leafPale },
+  need: { flex: 1, ...woodPanel('md'), padding: 8, alignItems: 'center', gap: 2 },
+  needLives: { borderColor: colors.leafDark },
   needEmoji: { fontSize: 30 },
   needName: { fontFamily: fonts.display, fontSize: 14, color: colors.ink },
   needItem: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, textAlign: 'center' },
   needLivesText: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.leafDark },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderRadius: radii.md, borderWidth: 2, borderColor: colors.sun, padding: 12 },
-  itemPlaced: { borderColor: colors.leaf, backgroundColor: colors.leafPale },
-  itemPoor: { borderColor: colors.line, opacity: 0.6 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radii.md, borderWidth: 3, borderColor: colors.sun, padding: 12 },
+  itemPlaced: { borderColor: colors.leafDark },
+  itemPoor: { borderColor: colors.wood, opacity: 0.6 },
   itemIcon: { fontSize: 26 },
   itemName: { flex: 1, fontFamily: fonts.display, fontSize: 16, color: colors.ink },
   itemPrice: { fontFamily: fonts.bodyBlack, fontSize: 15, color: colors.sunDark },

@@ -6,7 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts, radii, woodPanel } from '../theme';
 import { TopHud } from '../components/TopHud';
 import { ChunkyButton } from '../components/ChunkyButton';
 import { Confetti } from '../components/Confetti';
@@ -17,6 +17,7 @@ import { makeRng, sample, shuffled } from '../engine/rng';
 import { dayKey } from '../engine/knowledge';
 import { playDayFor, rewardedLeft, REWARDED_PER_DAY, type PlayGame } from '../engine/playroom';
 import { Portret } from '../components/Portret';
+import { Surface } from '../components/Surface';
 
 type Stars = 0 | 1 | 2 | 3;
 
@@ -54,25 +55,27 @@ export function PlayroomScreen({ onBack, onPlay }: { onBack: () => void; onPlay:
         {PLAY_GAMES.map((g) => {
           const left = rewardedLeft(today, g.id);
           return (
-            <Pressable key={g.id} onPress={() => onPlay(g.id)} style={styles.tile}>
-              <Text style={styles.tileIcon}>{g.icon}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.tileName}>{g.name}</Text>
-                <Text style={styles.tileWhat}>{g.what}</Text>
-              </View>
-              <Text style={[styles.tileLeft, !left && { color: colors.inkSoft }]}>
-                {left ? `🎁 ${left}/${REWARDED_PER_DAY}` : 'za zabavu'}
-              </Text>
+            <Pressable key={g.id} onPress={() => onPlay(g.id)}>
+              <Surface texture="parchmentCardFlat" style={styles.tile}>
+                <Text style={styles.tileIcon}>{g.icon}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.tileName}>{g.name}</Text>
+                  <Text style={styles.tileWhat}>{g.what}</Text>
+                </View>
+                <Text style={[styles.tileLeft, !left && { color: colors.inkSoft }]}>
+                  {left ? `🎁 ${left}/${REWARDED_PER_DAY}` : 'za zabavu'}
+                </Text>
+              </Surface>
             </Pressable>
           );
         })}
         <Text style={styles.section}>Uskoro</Text>
         <View style={styles.soonRow}>
           {SOON.map((g) => (
-            <View key={g.name} style={styles.soon}>
+            <Surface key={g.name} texture="parchmentCardFlat" style={styles.soon}>
               <Text style={{ fontSize: 26, opacity: 0.5 }}>{g.icon}</Text>
               <Text style={styles.soonName}>{g.name}</Text>
-            </View>
+            </Surface>
           ))}
         </View>
       </ScrollView>
@@ -86,8 +89,10 @@ function GameFrame({ title, sub, onExit, children }: { title: string; sub: strin
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.bar}>
-        <Pressable onPress={onExit} style={styles.iconBtn}>
-          <Text style={styles.iconBtnText}>✕</Text>
+        <Pressable onPress={onExit}>
+          <Surface texture="parchment" style={styles.iconBtn}>
+            <Text style={styles.iconBtnText}>✕</Text>
+          </Surface>
         </Pressable>
         <Text style={styles.barTitle}>{title}</Text>
         <Text style={styles.barSub}>{sub}</Text>
@@ -141,12 +146,17 @@ export function MemoryGame({ owned, onExit, onFinish }: { owned: string[]; onExi
         {tiles.map((t) => {
           const shown = open.includes(t.key) || found.includes(t.animal);
           return (
-            <Pressable key={t.key} onPress={() => tap(t)} style={[styles.mem, shown ? styles.memOpen : styles.memClosed, found.includes(t.animal) && styles.memFound]}>
-              {shown ? (
-                t.face === 'emoji' ? <Portret id={t.animal} size={58} /> : <Text style={styles.memName}>{CARDS[t.animal].ime.bs}</Text>
-              ) : (
-                <Text style={{ fontSize: 26 }}>❓</Text>
-              )}
+            <Pressable key={t.key} onPress={() => tap(t)} style={styles.memWrap}>
+              <Surface
+                texture={shown ? 'parchmentCard' : 'wood'}
+                style={[styles.mem, shown ? styles.memOpen : styles.memClosed, found.includes(t.animal) && styles.memFound]}
+              >
+                {shown ? (
+                  t.face === 'emoji' ? <Portret id={t.animal} size={58} /> : <Text style={styles.memName}>{CARDS[t.animal].ime.bs}</Text>
+                ) : (
+                  <Text style={{ fontSize: 26 }}>❓</Text>
+                )}
+              </Surface>
             </Pressable>
           );
         })}
@@ -218,12 +228,13 @@ export function NameGame({ owned, onExit, onFinish }: { owned: string[]; onExit:
         <Text style={styles.word}>{shown.join(' ')}</Text>
         <View style={styles.letters}>
           {tiles.map((t, idx) => (
-            <Pressable
-              key={idx}
-              onPress={() => tap(idx)}
-              style={[styles.letter, used.includes(idx) && styles.letterUsed, wrongTile === idx && styles.letterWrong]}
-            >
-              <Text style={styles.letterText}>{t.c}</Text>
+            <Pressable key={idx} onPress={() => tap(idx)}>
+              <Surface
+                texture="parchmentCard"
+                style={[styles.letter, used.includes(idx) && styles.letterUsed, wrongTile === idx && styles.letterWrong]}
+              >
+                <Text style={styles.letterText}>{t.c}</Text>
+              </Surface>
             </Pressable>
           ))}
         </View>
@@ -282,13 +293,14 @@ export function SortGame({ owned, onExit, onFinish }: { owned: string[]; onExit:
         <Text style={styles.hint}>Gdje živi?</Text>
         <View style={styles.zones}>
           {ZONES.map((z) => (
-            <Pressable
-              key={z}
-              onPress={() => pick(z)}
-              style={[styles.zone, picked && z === correct && styles.zoneOk, picked === z && z !== correct && styles.zoneBad]}
-            >
-              <Text style={{ fontSize: 34 }}>{ZONE_LABEL[z].icon}</Text>
-              <Text style={styles.zoneText}>{ZONE_LABEL[z].bs}</Text>
+            <Pressable key={z} onPress={() => pick(z)}>
+              <Surface
+                texture="parchmentCard"
+                style={[styles.zone, picked && z === correct && styles.zoneOk, picked === z && z !== correct && styles.zoneBad]}
+              >
+                <Text style={{ fontSize: 34 }}>{ZONE_LABEL[z].icon}</Text>
+                <Text style={styles.zoneText}>{ZONE_LABEL[z].bs}</Text>
+              </Surface>
             </Pressable>
           ))}
         </View>
@@ -306,40 +318,41 @@ export function SortGame({ owned, onExit, onFinish }: { owned: string[]; onExit:
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#FCEBD7' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 16, gap: 10, paddingBottom: 30 },
-  title: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.ink, textAlign: 'center' },
-  hint: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, textAlign: 'center', lineHeight: 20, paddingHorizontal: 16 },
-  section: { fontFamily: fonts.display, fontSize: 17, color: colors.ink, marginTop: 8 },
-  tile: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: radii.md, borderWidth: 2, borderColor: colors.sun, padding: 14 },
+  title: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.plaque, textAlign: 'center' },
+  hint: { fontFamily: fonts.body, fontSize: 14, color: colors.woodText, textAlign: 'center', lineHeight: 20, paddingHorizontal: 16 },
+  section: { fontFamily: fonts.display, fontSize: 17, color: colors.woodText, marginTop: 8 },
+  tile: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radii.md, borderWidth: 3, borderColor: colors.sun, padding: 14 },
   tileIcon: { fontSize: 34 },
   tileName: { fontFamily: fonts.display, fontSize: 17, color: colors.ink },
   tileWhat: { fontFamily: fonts.body, fontSize: 12.5, color: colors.inkSoft },
   tileLeft: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
   soonRow: { flexDirection: 'row', gap: 8 },
-  soon: { flex: 1, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: radii.md, borderWidth: 2, borderColor: colors.line, borderStyle: 'dashed', padding: 10, gap: 4 },
+  soon: { flex: 1, alignItems: 'center', borderRadius: radii.md, borderWidth: 2, borderColor: colors.wood, borderStyle: 'dashed', padding: 10, gap: 4 },
   soonName: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.inkSoft, textAlign: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8 },
-  iconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.line },
-  iconBtnText: { fontFamily: fonts.bodyBlack, fontSize: 16, color: colors.ink },
-  barTitle: { flex: 1, fontFamily: fonts.display, fontSize: 18, color: colors.ink },
-  barSub: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.inkSoft },
+  iconBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, borderColor: colors.wood, alignItems: 'center', justifyContent: 'center' },
+  iconBtnText: { fontFamily: fonts.bodyBlack, fontSize: 16, color: colors.plaque },
+  barTitle: { flex: 1, fontFamily: fonts.display, fontSize: 18, color: colors.woodText },
+  barSub: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.woodText },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, padding: 12 },
-  mem: { width: '30%', aspectRatio: 1, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', borderWidth: 3, padding: 4 },
-  memClosed: { backgroundColor: colors.sky, borderColor: colors.skyDark },
-  memOpen: { backgroundColor: '#fff', borderColor: colors.sun },
-  memFound: { backgroundColor: colors.leafPale, borderColor: colors.leaf },
+  memWrap: { width: '30%', aspectRatio: 1 },
+  mem: { width: '100%', height: '100%', borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', borderWidth: 3, padding: 4 },
+  memClosed: { borderColor: colors.wood },
+  memOpen: { borderColor: colors.sun },
+  memFound: { borderColor: colors.leaf },
   memName: { fontFamily: fonts.display, fontSize: 14, color: colors.ink, textAlign: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 14 },
-  word: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.ink, letterSpacing: 1, textAlign: 'center' },
+  word: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.plaque, letterSpacing: 1, textAlign: 'center' },
   letters: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  letter: { width: 46, height: 52, borderRadius: radii.sm, backgroundColor: '#fff', borderWidth: 3, borderColor: colors.sun, alignItems: 'center', justifyContent: 'center' },
+  letter: { width: 46, height: 52, borderRadius: radii.sm, borderWidth: 3, borderColor: colors.sun, alignItems: 'center', justifyContent: 'center' },
   letterUsed: { opacity: 0.25 },
-  letterWrong: { borderColor: colors.coral, backgroundColor: '#FFE3E3' },
+  letterWrong: { borderColor: colors.coral },
   letterText: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink },
   zones: { flexDirection: 'row', gap: 10 },
-  zone: { width: 96, paddingVertical: 12, borderRadius: radii.md, backgroundColor: '#fff', borderWidth: 3, borderColor: colors.line, alignItems: 'center', gap: 4 },
-  zoneOk: { borderColor: colors.leaf, backgroundColor: colors.leafPale },
-  zoneBad: { borderColor: colors.coral, backgroundColor: '#FFE3E3' },
+  zone: { width: 96, paddingVertical: 12, ...woodPanel('md'), alignItems: 'center', gap: 4 },
+  zoneOk: { borderColor: colors.leaf },
+  zoneBad: { borderColor: colors.coral },
   zoneText: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.ink },
 });

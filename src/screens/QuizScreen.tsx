@@ -337,7 +337,6 @@ function optStyle(s: OptState) {
   return s === 'right' ? styles.right : s === 'wrong' ? styles.wrongOpt : s === 'chosen' ? styles.chosen : null;
 }
 
-const BROWN = '#8A5A2B';
 const outline = { textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 };
 
 const styles = StyleSheet.create({
@@ -358,32 +357,32 @@ const styles = StyleSheet.create({
   body: { paddingBottom: 110, paddingHorizontal: 16 },
   sofija: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4, marginBottom: -14, zIndex: 2, paddingLeft: 6 },
   bubble: {
-    flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: BROWN, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 26, marginLeft: -6,
+    flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: colors.wood, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 26, marginLeft: -6,
   },
   bubbleText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.ink },
   board: {
-    backgroundColor: '#FFF3D6', borderRadius: 20, borderWidth: 5, borderColor: BROWN, paddingTop: 20, paddingBottom: 14, paddingHorizontal: 12, gap: 10,
+    backgroundColor: '#FFF3D6', borderRadius: 20, borderWidth: 5, borderColor: colors.wood, paddingTop: 20, paddingBottom: 14, paddingHorizontal: 12, gap: 10,
     shadowColor: 'rgba(40,20,5,0.55)', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 1, shadowRadius: 0, elevation: 6,
   },
   leaf: { position: 'absolute', top: -10, width: 22, height: 14, borderRadius: 10, backgroundColor: '#5DAE3A', borderWidth: 2, borderColor: '#2F7A1E' },
-  question: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 31, color: '#4A2E12', textAlign: 'center' },
-  small: { fontFamily: fonts.bodyBlack, fontSize: 14, color: '#8A5A2B', textAlign: 'center' },
+  question: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 31, color: colors.plaque, textAlign: 'center' },
+  small: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.wood, textAlign: 'center' },
   pair: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
   pairItem: { alignItems: 'center', gap: 4 },
   pic: { borderWidth: 3, borderColor: '#fff' },
-  picVal: { fontFamily: fonts.displayBold, fontSize: 16, color: '#4A2E12' },
+  picVal: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.plaque },
   statementText: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, color: '#3A2410', textAlign: 'center', paddingHorizontal: 4 },
   answers: { gap: 10, marginTop: 14 },
   twoCol: { flexDirection: 'row', gap: 10 },
   pill: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 62, backgroundColor: '#FFF3D6', borderRadius: 999,
-    borderWidth: 4, borderColor: BROWN, paddingHorizontal: 12, paddingVertical: 6,
+    borderWidth: 4, borderColor: colors.wood, paddingHorizontal: 12, paddingVertical: 6,
     shadowColor: '#5A3510', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 1, shadowRadius: 0, elevation: 4,
   },
   pillRight: { backgroundColor: colors.leaf, borderColor: '#D9FFC9' },
   pillWrong: { backgroundColor: colors.coral, borderColor: '#FFD9D9' },
   pillPic: { position: 'absolute', left: 8, borderWidth: 2, borderColor: '#fff' },
-  pillText: { fontFamily: fonts.displayBold, fontSize: 21, color: '#4A2E12', textAlign: 'center' },
+  pillText: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.plaque, textAlign: 'center' },
   pillMark: { position: 'absolute', right: 8, width: 42, height: 42, borderRadius: 21, borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   pillMarkCompact: { top: -12, right: -8, width: 34, height: 34 },
   pillMarkText: { fontFamily: fonts.displayBold, fontSize: 22, color: '#fff' },

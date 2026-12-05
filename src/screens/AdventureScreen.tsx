@@ -6,7 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, Image, ImageBackground, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts, radii, woodPanel } from '../theme';
 import {
   EPISODES,
   BOSS,
@@ -23,6 +23,7 @@ import {
 import { COMIC, LEVEL_INTRO, GATE_LINES, SPEAKER } from '../game/script';
 import { CARDS, EMOJI, HABITAT_PHASES } from '../game/display';
 import { ChunkyButton } from '../components/ChunkyButton';
+import { Surface } from '../components/Surface';
 import { TopHud } from '../components/TopHud';
 import { Lik, type Pose } from '../components/Lik';
 import { ICON } from '../components/ui';
@@ -185,7 +186,7 @@ export function AdventureScreen({
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <TopHud onBack={onBack} />
-      <View style={styles.plaque}>
+      <Surface texture="parchmentFlat" style={styles.plaque}>
         <Text style={styles.plaqueTitle}>BALKAN</Text>
         <View style={styles.plaqueRow}>
           <View style={styles.track}>
@@ -194,7 +195,7 @@ export function AdventureScreen({
           <Text style={styles.plaqueNum}>{done}/{allIds.length}</Text>
           <Text style={styles.plaqueGold}>📜 {chests.includes(GOLDEN_PAGE_ID) ? '1/1' : '0/1'}</Text>
         </View>
-      </View>
+      </Surface>
       {message ? <Text style={styles.message}>{message}</Text> : null}
 
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'center' }}>
@@ -216,9 +217,9 @@ export function AdventureScreen({
                   <Text style={styles.fogText}>🔒 {segInfo[s].lock}</Text>
                 </View>
               )}
-              <View style={[styles.segLabel, s === 3 && { top: segH * 0.06 }]}>
+              <Surface texture="parchmentFlat" style={[styles.segLabel, s === 3 && { top: segH * 0.06 }]}>
                 <Text style={styles.segLabelText}>{segInfo[s].title}</Text>
-              </View>
+              </Surface>
             </ImageBackground>
           ))}
 
@@ -360,13 +361,13 @@ function LevelSheet({
         </Text>
         {l.type === 'sef' && <Text style={styles.sheetIntro}>3 faze: duel · brza runda · finalni duel</Text>}
         {intro && (
-          <View style={styles.sheetLine}>
+          <Surface texture="parchmentCardFlat" style={styles.sheetLine}>
             <Lik who={intro.who} size={54} />
             <Text style={styles.sheetIntro}>
               <Text style={{ fontFamily: fonts.bodyBlack }}>{SPEAKER[intro.who].name}: </Text>
               {intro.text}
             </Text>
-          </View>
+          </Surface>
         )}
         {STARRED_LEVELS.includes(l.id) && node.done && node.stars < 3 && (
           <Text style={styles.sheetNote}>Za Zlatnu stranicu treba ★★★ ({goldenThree}/{STARRED_LEVELS.length} nivoa).</Text>
@@ -377,11 +378,13 @@ function LevelSheet({
   }
   return (
     <Pressable style={styles.backdrop} onPress={onClose}>
-      <Pressable style={styles.sheet} onPress={() => {}}>
-        {body}
-        <Pressable onPress={onClose} hitSlop={10}>
-          <Text style={styles.close}>Zatvori</Text>
-        </Pressable>
+      <Pressable onPress={() => {}}>
+        <Surface texture="parchment" style={styles.sheet}>
+          {body}
+          <Pressable onPress={onClose} hitSlop={10}>
+            <Text style={styles.close}>Zatvori</Text>
+          </Pressable>
+        </Surface>
       </Pressable>
     </Pressable>
   );
@@ -399,7 +402,7 @@ function Gate({ levels, xp, habitat }: { levels: Record<string, number>; xp: num
   const missing = checks.filter((c) => !c.ok).length;
   const line = missing === 0 ? GATE_LINES.ready : missing > 1 ? GATE_LINES.many : !checks[1].ok ? GATE_LINES.level : !checks[2].ok ? 'Stanište još nije gotovo. Pogledaj šta kome treba!' : 'Još samo šef!';
   return (
-    <View style={styles.card}>
+    <Surface texture="parchment" style={styles.card}>
       <Text style={styles.cardTitle}>🚪 Kapija za Mediteran</Text>
       {checks.map((c) => (
         <Text key={c.label} style={styles.cardItem}>
@@ -415,7 +418,7 @@ function Gate({ levels, xp, habitat }: { levels: Record<string, number>; xp: num
         </Text>
       )}
       {missing === 0 && <Text style={styles.cardSoon}>Mediteran stiže uskoro — ovo je test verzija Balkana.</Text>}
-    </View>
+    </Surface>
   );
 }
 
@@ -423,35 +426,32 @@ function GoldenPage({ levels, claimed, onClaim }: { levels: Record<string, numbe
   const three = STARRED_LEVELS.filter((id) => levels[id] === 3).length;
   const ready = three === STARRED_LEVELS.length && !claimed;
   return (
-    <View style={[styles.card, { borderColor: colors.sunDark }]}>
+    <Surface texture="parchment" style={[styles.card, { borderColor: colors.sunDark }]}>
       <Text style={styles.cardTitle}>📜 Zlatna stranica Balkana</Text>
       <Text style={styles.cardItem}>
         {claimed ? '✅ Osvojena!' : `★★★ na ${three}/${STARRED_LEVELS.length} nivoa`} · nagrada {GOLDEN_PAGE_PEARLS} ⚪
       </Text>
       {ready && <ChunkyButton label="Uzmi Zlatnu stranicu!" onPress={onClaim} variant="sun" />}
-    </View>
+    </Surface>
   );
 }
 
-const BROWN = '#8A5A2B';
-const CREAM = '#FFF8EC';
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#9FC9B4' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   plaque: {
-    marginHorizontal: 14, marginTop: 4, backgroundColor: CREAM, borderRadius: radii.md, borderWidth: 3, borderColor: BROWN,
+    marginHorizontal: 14, marginTop: 4, backgroundColor: colors.paper, ...woodPanel('md'),
     paddingHorizontal: 12, paddingVertical: 6, gap: 4, alignItems: 'center',
   },
-  plaqueTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: '#4A2E12', letterSpacing: 1 },
+  plaqueTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.plaque, letterSpacing: 1 },
   plaqueRow: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' },
   track: { flex: 1, height: 12, backgroundColor: '#E2D3B8', borderRadius: radii.pill, overflow: 'hidden', borderWidth: 1.5, borderColor: '#C9B08A' },
   fill: { height: '100%', backgroundColor: colors.leaf },
-  plaqueNum: { fontFamily: fonts.bodyBlack, fontSize: 13, color: '#4A2E12' },
+  plaqueNum: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.plaque },
   plaqueGold: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
   message: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.coralDark, textAlign: 'center', marginTop: 6, paddingHorizontal: 16 },
   extras: { padding: 12, gap: 10, backgroundColor: '#BFDDEA' },
-  card: { backgroundColor: CREAM, borderRadius: radii.md, borderWidth: 3, borderColor: BROWN, padding: 12, gap: 5 },
-  cardTitle: { fontFamily: fonts.displayBold, fontSize: 17, color: '#4A2E12' },
+  card: { backgroundColor: colors.paper, ...woodPanel('md'), padding: 12, gap: 5 },
+  cardTitle: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.plaque },
   cardItem: { fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   cardLine: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, marginTop: 2 },
   cardSoon: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.skyDark },
@@ -461,9 +461,9 @@ const styles = StyleSheet.create({
   fogText: { fontFamily: fonts.displayBold, fontSize: 16, color: '#4A5A60', textAlign: 'center' },
   segLabel: {
     position: 'absolute', left: 10, top: 14, backgroundColor: 'rgba(255,248,236,0.92)', borderRadius: radii.pill, borderWidth: 2,
-    borderColor: BROWN, paddingHorizontal: 10, paddingVertical: 3,
+    borderColor: colors.wood, paddingHorizontal: 10, paddingVertical: 3,
   },
-  segLabelText: { fontFamily: fonts.displayBold, fontSize: 13, color: '#4A2E12' },
+  segLabelText: { fontFamily: fonts.displayBold, fontSize: 13, color: colors.plaque },
   dot: { position: 'absolute', width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFF8EC', borderWidth: 1.5, borderColor: 'rgba(90,60,20,0.5)' },
   dotOff: { backgroundColor: 'rgba(200,205,210,0.8)', borderColor: 'rgba(90,90,90,0.3)' },
   node: {
@@ -480,13 +480,13 @@ const styles = StyleSheet.create({
   vaskeHere: { position: 'absolute', bottom: -18 },
   backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: CREAM, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, borderWidth: 3, borderColor: BROWN,
+    backgroundColor: colors.paper, borderTopLeftRadius: radii.lg, borderTopRightRadius: radii.lg, borderWidth: 3, borderColor: colors.wood,
     padding: 18, paddingBottom: 26, gap: 10, width: '100%', maxWidth: 520, alignSelf: 'center',
   },
   sheetIcon: { width: 70, height: 70, alignSelf: 'center', resizeMode: 'contain' },
-  sheetTitle: { fontFamily: fonts.displayBold, fontSize: 20, color: '#4A2E12', textAlign: 'center' },
+  sheetTitle: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.plaque, textAlign: 'center' },
   sheetSub: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.sunDark, textAlign: 'center' },
-  sheetLine: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: radii.md, padding: 8, borderWidth: 2, borderColor: colors.line },
+  sheetLine: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radii.md, padding: 8, borderWidth: 2, borderColor: colors.wood },
   sheetIntro: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   sheetNote: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.inkSoft, textAlign: 'center' },
   close: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.inkSoft, textAlign: 'center' },

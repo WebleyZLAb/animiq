@@ -125,7 +125,6 @@ function Chip({ index, label, children }: { index: number; label: string; childr
   );
 }
 
-const BROWN = '#8A5A2B';
 const outline = { textShadowColor: 'rgba(70,35,0,0.8)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 2 };
 
 const styles = StyleSheet.create({
@@ -141,24 +140,24 @@ const styles = StyleSheet.create({
   },
   ribbonText: { fontFamily: fonts.displayBold, fontSize: 30, color: '#fff', letterSpacing: 1, ...outline },
   board: {
-    backgroundColor: '#FFF3D6', borderRadius: 24, borderWidth: 5, borderColor: BROWN, paddingTop: 34, paddingBottom: 14, paddingHorizontal: 14,
+    backgroundColor: '#FFF3D6', borderRadius: 24, borderWidth: 5, borderColor: colors.wood, paddingTop: 34, paddingBottom: 14, paddingHorizontal: 14,
     alignItems: 'center', shadowColor: 'rgba(40,20,5,0.55)', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 1, shadowRadius: 0, elevation: 8,
   },
-  title: { fontFamily: fonts.displayBold, fontSize: 21, color: '#4A2E12', textAlign: 'center' },
+  title: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.plaque, textAlign: 'center' },
   stars: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginTop: 2 },
   star: { fontSize: 58, lineHeight: 66, color: colors.sun, textShadowColor: colors.sunDark, textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 },
   starBig: { fontSize: 76, lineHeight: 84 },
   starOff: { color: '#E2D3B8', textShadowColor: '#C9B08A' },
   scene: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', marginTop: -6 },
   riki: { position: 'absolute', right: -84, bottom: 0 },
-  bubble: { alignSelf: 'stretch', backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: BROWN, paddingVertical: 8, paddingHorizontal: 12, marginTop: 4 },
+  bubble: { alignSelf: 'stretch', backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: colors.wood, paddingVertical: 8, paddingHorizontal: 12, marginTop: 4 },
   bubbleText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20, color: colors.ink, textAlign: 'center' },
   rewards: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 12 },
   chip: { minWidth: 92, alignItems: 'center', backgroundColor: '#FFE7A8', borderRadius: 16, borderWidth: 3, borderColor: '#E0A21C', paddingVertical: 6, paddingHorizontal: 10 },
   chipRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chipIcon: { fontSize: 22 },
   chipImg: { width: 30, height: 30, resizeMode: 'contain' },
-  chipValue: { fontFamily: fonts.displayBold, fontSize: 22, color: '#4A2E12' },
-  chipLabel: { fontFamily: fonts.bodyBlack, fontSize: 10.5, color: '#8A5A2B', letterSpacing: 0.4 },
+  chipValue: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.plaque },
+  chipLabel: { fontFamily: fonts.bodyBlack, fontSize: 10.5, color: colors.wood, letterSpacing: 0.4 },
   actions: { gap: 9 },
 });

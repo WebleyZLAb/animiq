@@ -345,8 +345,8 @@ const styles = StyleSheet.create({
     marginTop: -16, marginHorizontal: 10, paddingHorizontal: 10, paddingVertical: 3,
   },
   namePaw: { fontSize: 14, opacity: 0.6 },
-  myName: { fontFamily: fonts.displayBold, fontSize: 21, color: '#4A2E12', letterSpacing: 0.5 },
-  myHome: { fontFamily: fonts.bodyBlack, fontSize: 11, color: '#8A5A2B', marginTop: -3 },
+  myName: { fontFamily: fonts.displayBold, fontSize: 21, color: colors.plaque, letterSpacing: 0.5 },
+  myHome: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.wood, marginTop: -3 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 7 },
   tileWrap: { flexGrow: 1, flexBasis: '46%' },
   tile: {
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   tileMark: { fontFamily: fonts.displayBold, fontSize: 20, color: '#fff', ...outline },
   vaskeRow: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 14, marginTop: 'auto', gap: 4 },
   hintBubble: {
-    flex: 1, backgroundColor: '#FFF8EC', borderRadius: 16, borderWidth: 3, borderColor: '#8A5A2B', paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12,
+    flex: 1, backgroundColor: colors.paper, borderRadius: 16, borderWidth: 3, borderColor: colors.wood, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 12,
   },
-  hintText: { fontFamily: fonts.displayBold, fontSize: 15, color: '#4A2E12', textAlign: 'center' },
+  hintText: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.plaque, textAlign: 'center' },
 });

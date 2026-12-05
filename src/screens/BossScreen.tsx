@@ -4,8 +4,9 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts, radii, woodPanel } from '../theme';
 import { ChunkyButton } from '../components/ChunkyButton';
+import { Surface } from '../components/Surface';
 import { BattleScreen } from './BattleScreen';
 import { QuizScreen } from './QuizScreen';
 import { useGame } from '../state/game';
@@ -99,11 +100,11 @@ export function BossScreen({
     return (
       <SafeAreaView style={styles.safe}>
         <DamBar dam={p.dam} />
-        <View style={styles.card}>
+        <Surface texture="parchment" style={styles.card}>
           <Lik who={line.who} pose={poseForLine(line)} size={140} />
           <Text style={styles.who}>{SPEAKER[line.who].name}</Text>
           <Text style={styles.text}>„{withName(line.text, nickname)}“</Text>
-        </View>
+        </Surface>
         <Text style={styles.what}>{what}</Text>
         <ChunkyButton label="Kreni!" onPress={() => setMode('play')} variant="sun" />
         <ChunkyButton label="Nazad na mapu" onPress={onExit} variant="ghost" />
@@ -116,10 +117,10 @@ export function BossScreen({
     return (
       <SafeAreaView style={styles.safe}>
         <DamBar dam={p.dam} />
-        <View style={styles.card}>
+        <Surface texture="parchment" style={styles.card}>
           <Lik who="vaske" pose="vaske-ohrabruje" size={140} />
           <Text style={styles.text}>„{BOSS_LINES.lost.text}“</Text>
-        </View>
+        </Surface>
         <Text style={styles.what}>Napredak je sačuvan — sljedeći put krećeš od faze {p.phase}, ne od početka.</Text>
         {canContinue && (
           <ChunkyButton
@@ -170,11 +171,11 @@ export function BossScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#E3EEF6', padding: 20, gap: 14, justifyContent: 'center' },
-  card: { backgroundColor: '#fff', borderRadius: radii.lg, borderWidth: 3, borderColor: colors.line, padding: 20, alignItems: 'center', gap: 6 },
+  safe: { flex: 1, backgroundColor: colors.bg, padding: 20, gap: 14, justifyContent: 'center' },
+  card: { ...woodPanel('lg'), padding: 20, alignItems: 'center', gap: 6 },
   who: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.inkSoft },
   text: { fontFamily: fonts.body, fontSize: 18, lineHeight: 25, color: colors.ink, textAlign: 'center' },
-  what: { fontFamily: fonts.bodyBlack, fontSize: 14, lineHeight: 20, color: colors.inkSoft, textAlign: 'center' },
+  what: { fontFamily: fonts.bodyBlack, fontSize: 14, lineHeight: 20, color: colors.woodText, textAlign: 'center' },
   damWrap: { marginHorizontal: 16, marginTop: 4, gap: 3 },
   damLabel: { fontFamily: fonts.bodyBlack, fontSize: 12, color: '#7A4E21', textAlign: 'center' },
   damTrack: { height: 16, backgroundColor: '#EADBC4', borderRadius: radii.pill, overflow: 'hidden', borderWidth: 2, borderColor: '#B98B55' },

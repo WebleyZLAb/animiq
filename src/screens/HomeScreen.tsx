@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable, Image, ImageBackground, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts, radii, woodPanel } from '../theme';
 import { Vaske, SpeechBubble } from '../components/Vaske';
 import { Lik } from '../components/Lik';
 import { ChunkyButton } from '../components/ChunkyButton';
@@ -159,8 +159,6 @@ function NavItem({ icon, label, onPress, locked, soon }: { icon: IconName; label
   );
 }
 
-const BROWN = '#8A5A2B';
-const CREAM = '#FFF8EC';
 const outline = { textShadowColor: 'rgba(60,30,0,0.75)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 };
 
 const styles = StyleSheet.create({
@@ -195,18 +193,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 13, color: '#5A3B00', backgroundColor: colors.gold,
     paddingHorizontal: 12, paddingVertical: 5, borderRadius: radii.pill, overflow: 'hidden', marginBottom: 6,
   },
-  progress: { marginHorizontal: 16, backgroundColor: CREAM, borderRadius: radii.md, borderWidth: 3, borderColor: BROWN, padding: 10, gap: 6 },
-  progressTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: '#4A2E12' },
+  progress: { marginHorizontal: 16, backgroundColor: colors.paper, ...woodPanel('md'), padding: 10, gap: 6 },
+  progressTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.plaque },
   track: { height: 14, backgroundColor: '#E2D3B8', borderRadius: radii.pill, overflow: 'hidden', borderWidth: 1.5, borderColor: '#C9B08A' },
   fill: { height: '100%', backgroundColor: colors.leaf },
   progressSub: { fontFamily: fonts.bodyBlack, fontSize: 12, color: '#7A5A3A' },
   play: { marginHorizontal: 34, marginTop: 10 },
   nav: {
-    flexDirection: 'row', margin: 10, marginTop: 12, backgroundColor: CREAM, borderRadius: radii.md, borderWidth: 3,
-    borderColor: BROWN, paddingVertical: 4,
+    flexDirection: 'row', margin: 10, marginTop: 12, backgroundColor: colors.paper, ...woodPanel('md'),
+    paddingVertical: 4,
   },
   navItem: { flex: 1, alignItems: 'center', paddingVertical: 2 },
   navIcon: { width: 46, height: 46, resizeMode: 'contain' },
   lock: { position: 'absolute', top: 0, right: '22%', fontSize: 14 },
-  navLabel: { fontFamily: fonts.displayBold, fontSize: 12, color: '#4A2E12', ...outline, textShadowColor: 'transparent' },
+  navLabel: { fontFamily: fonts.displayBold, fontSize: 12, color: colors.plaque, ...outline, textShadowColor: 'transparent' },
 });

@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   xpFill: { height: '100%', backgroundColor: colors.sun },
   pill: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 44,
-    backgroundColor: '#FFF8EC', borderRadius: radii.pill, borderWidth: 2.5, borderColor: '#8A5A2B', paddingHorizontal: 6,
+    backgroundColor: colors.paper, borderRadius: radii.pill, borderWidth: 2.5, borderColor: colors.wood, paddingHorizontal: 6,
   },
   icon: { width: 28, height: 28, resizeMode: 'contain' },
   value: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.ink },

@@ -17,6 +17,11 @@ export const colors = {
   card: '#FFFFFF',
   line: '#E7E0D2',
   gold: '#FFD66B',
+  // Wood/pergament "novi izgled": pozadina ekrana, drveni rub kartica/plaketa, tekst na njima.
+  bg: '#9FC9B4',
+  wood: '#8A5A2B',
+  plaque: '#4A2E12',
+  woodText: '#2E4A40',
 };
 
 export const rarityColor: Record<string, string> = {
@@ -27,6 +32,13 @@ export const rarityColor: Record<string, string> = {
 };
 
 export const radii = { lg: 28, md: 18, sm: 12, pill: 999 };
+
+// Drveni rub oko kartica/plaketa/panela — jedno mjesto za izgled svih "pločica" u novom izgledu.
+export const woodPanel = (size: 'lg' | 'md' | 'sm' = 'md') => ({
+  borderRadius: radii[size],
+  borderWidth: 3,
+  borderColor: colors.wood,
+});
 
 export const shadow = (color: string, depth = 4) => ({
   // "chunky" 3D-button shadow, Clash Royale-style flat offset instead of blur
