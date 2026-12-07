@@ -10,7 +10,7 @@ import { texSrc } from './Canvas3D';
 
 export type ChestKind = 'drvena' | 'srebrna' | 'zlatna';
 
-const IMG: Record<ChestKind, { zatvorena: number; otvorena: number }> = {
+export const CHEST_IMG: Record<ChestKind, { zatvorena: number; otvorena: number }> = {
   drvena: { zatvorena: require('../../../assets/ui/skrinja-drvena-zatvorena.webp'), otvorena: require('../../../assets/ui/skrinja-drvena-otvorena.webp') },
   srebrna: { zatvorena: require('../../../assets/ui/skrinja-srebrna-zatvorena.webp'), otvorena: require('../../../assets/ui/skrinja-srebrna-otvorena.webp') },
   zlatna: { zatvorena: require('../../../assets/ui/skrinja-zlatna-zatvorena.webp'), otvorena: require('../../../assets/ui/skrinja-zlatna-otvorena.webp') },
@@ -68,7 +68,7 @@ function Sprite({ tex, k, mat }: { tex: THREE.Texture; k: string; mat: React.Ref
 }
 
 export function ChestScene({ kind, onOpened }: { kind: ChestKind; onOpened?: () => void }) {
-  const [closedTex, openTex] = useLoader(THREE.TextureLoader, [texSrc(IMG[kind].zatvorena), texSrc(IMG[kind].otvorena)]);
+  const [closedTex, openTex] = useLoader(THREE.TextureLoader, [texSrc(CHEST_IMG[kind].zatvorena), texSrc(CHEST_IMG[kind].otvorena)]);
   const chest = useRef<THREE.Group>(null);
   const closed = useRef<THREE.MeshBasicMaterial>(null);
   const open = useRef<THREE.MeshBasicMaterial>(null);

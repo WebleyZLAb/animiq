@@ -2,7 +2,7 @@
 // Teksture su bešavne (tex-pergament.webp, tex-drvo.webp), prekrivaju cijelu površinu (resizeMode cover).
 
 import React from 'react';
-import { View, ImageBackground, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { View, Image, ImageBackground, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 const TEX = {
   parchment: require('../../assets/ui/tex-pergament.webp'),
@@ -27,10 +27,25 @@ export function Surface({
 }) {
   return (
     <View style={[style, styles.clip]}>
-      <ImageBackground source={TEX[texture]} resizeMode={STRETCH[texture] ? 'stretch' : 'cover'} style={StyleSheet.absoluteFill} />
+      {texture === 'wood' ? (
+        // Drvo u stvarnoj veličini (isto na webu i telefonu), pomjereno tako da dugmad pokazuju sredinu
+        // gornje daske i to njen dio između dva spoja (x 350-930 u teksturi), pa nema uspravne linije.
+        // Druga kopija desno (tekstura je bešavna) pokriva šire daske.
+        <>
+          <Image source={TEX.wood} style={styles.wood} />
+          <Image source={TEX.wood} style={[styles.wood, { left: WOOD_X + 1024 }]} />
+        </>
+      ) : (
+        <ImageBackground source={TEX[texture]} resizeMode={STRETCH[texture] ? 'stretch' : 'cover'} style={StyleSheet.absoluteFill} />
+      )}
       {children}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ clip: { overflow: 'hidden' } });
+const WOOD_X = -356;
+
+const styles = StyleSheet.create({
+  clip: { overflow: 'hidden' },
+  wood: { position: 'absolute', top: -30, left: WOOD_X, width: 1024, height: 1024 },
+});

@@ -36,13 +36,12 @@ function assignSides(lines: Line[]): Record<string, Side> {
 }
 
 export function ComicScreen({
-  title,
   lines,
   doneLabel = 'Krenimo!',
   onDone,
   bg = MAP_BG[0],
 }: {
-  title: string;
+  title?: string; // više se ne prikazuje (natpis epizode gore lijevo je sklonjen)
   lines: Line[];
   doneLabel?: string;
   onDone: () => void;
@@ -80,6 +79,12 @@ export function ComicScreen({
   const left = onSide('left');
   const right = onSide('right');
 
+  const back = () => {
+    if (step === 0) return;
+    vibrate.tap();
+    setStep(step - 1);
+  };
+
   const next = () => {
     if (typing) return setShown(text.length);
     vibrate.tap();
@@ -93,12 +98,9 @@ export function ComicScreen({
       <View style={styles.shade} />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.top}>
-          <Plank radius={12} style={{ flexShrink: 1 }}>
-            <Text style={styles.title} numberOfLines={1}>{title}</Text>
-          </Plank>
           <Pressable onPress={onDone} accessibilityLabel="Preskoči">
             <Plank radius={12}>
-              <Text style={styles.skip}>Preskoči ▸▸</Text>
+              <Text style={styles.skip}>Preskoči</Text>
             </Plank>
           </Pressable>
         </View>
@@ -122,7 +124,17 @@ export function ComicScreen({
                   <Text style={[styles.text, styles.ghost]}>{text}</Text>
                   <Text style={[styles.text, styles.typed]}>{text.slice(0, shown)}</Text>
                   <View style={styles.footer}>
-                    <Text style={styles.dots}>{lines.map((_, k) => (k === step ? '●' : '○')).join(' ')}</Text>
+                    {/* Uvijek montirano (na prvoj rečenici nevidljivo) i bez fokusa: na webu je fokus
+                        na dugmetu koje nestaje skrolovao pergament i tekst je odlazio van vidnog polja. */}
+                    <Pressable
+                      onPress={back}
+                      focusable={false}
+                      hitSlop={10}
+                      accessibilityLabel="Nazad"
+                      style={{ opacity: step === 0 ? 0 : 1 }}
+                    >
+                      <Text style={styles.next}>◂ Nazad</Text>
+                    </Pressable>
                     {!typing && <NextHint label={last ? doneLabel : 'Dalje'} />}
                   </View>
                 </Surface>
@@ -175,8 +187,7 @@ const styles = StyleSheet.create({
   bgImage: { width: '100%', height: '100%' },
   shade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(10,20,15,0.35)' },
   safe: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 12, paddingTop: 8 },
-  title: { fontFamily: fonts.displayBold, fontSize: 15, paddingHorizontal: 12, paddingVertical: 6, ...plankText },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10, paddingHorizontal: 12, paddingTop: 8 },
   skip: { fontFamily: fonts.bodyBlack, fontSize: 13, paddingHorizontal: 12, paddingVertical: 7, ...plankText },
   stage: { flex: 1, justifyContent: 'flex-end', padding: 12, paddingBottom: 18 },
   chars: { flex: 1, position: 'relative' },
@@ -188,9 +199,8 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.displayBold, fontSize: 16, paddingHorizontal: 14, paddingVertical: 4, ...plankText },
   bubble: { borderRadius: 12, borderWidth: 2, borderColor: 'rgba(74,42,16,0.6)', paddingHorizontal: 16, paddingTop: 18, paddingBottom: 10, minHeight: 130 },
   text: { fontFamily: fonts.bodyBlack, fontSize: 20, lineHeight: 28, color: '#3A220C' },
-  ghost: { opacity: 0 },
+  ghost: { opacity: 0, minHeight: 28 * 3 }, // uvijek bar 3 reda, da balon ne skače između rečenica
   typed: { position: 'absolute', top: 18, left: 16, right: 16 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
-  dots: { fontSize: 11, color: 'rgba(74,42,16,0.6)', letterSpacing: 1 },
   next: { fontFamily: fonts.displayBold, fontSize: 16, color: PLANK.edge },
 });

@@ -62,6 +62,14 @@ export const CARD_BACK = {
   legendarna: require('../../assets/ui/karta-ledja-legendarna.webp'),
 };
 
+// Ukrasni okvir lica karte po rijetkosti (providna sredina), u stilu poleđina.
+export const CARD_FRAME = {
+  obicna: require('../../assets/ui/okvir-obicna.webp'),
+  rijetka: require('../../assets/ui/okvir-rijetka.webp'),
+  epska: require('../../assets/ui/okvir-epska.webp'),
+  legendarna: require('../../assets/ui/okvir-legendarna.webp'),
+};
+
 // Elementi Staništa (list staniste1): ključ je id elementa iz HABITAT_PHASES.
 export const HABITAT_ICON: Record<string, ReturnType<typeof require>> = {
   kamenje_obala: require('../../assets/ui/el-kamenje_obala.webp'),

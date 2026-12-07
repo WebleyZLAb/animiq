@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, StyleSheet, ImageBackground, useWindowDimensions } from 'react-native';
 import { Text } from '../components/AppText';
+import { PlankIconButton, PlankTag, PLANK } from '../components/Plank';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { vibrate } from '../state/settings';
 import { colors, fonts } from '../theme';
-import { CARDS, EP1_POOL, RARITY_COLOR, STAT_INFO, explainWin, randomFact, regionLabel, fmt } from '../game/display';
+import { CARDS, EP1_POOL, RARITY_COLOR, STAT_INFO, randomFact, regionLabel, fmt } from '../game/display';
 import type { StatKey } from '../engine/cards';
 import { makeRng } from '../engine/rng';
 import { createDuel, dealDecks, playRound, rikiPick, isOver, duelOutcome, winStreakAt, streakOutcome, type DuelState, type RoundResult, type DuelOutcome, type RikiLevel } from '../engine/duel';
@@ -13,7 +14,7 @@ import { TensionBar } from '../components/TensionBar';
 import { FoeCard } from '../components/FoeCard';
 import { Lik, type Pose } from '../components/Lik';
 import { UI } from '../components/ui';
-import { FactBanner } from '../components/FactBanner';
+import { ClashOverlay } from '../components/ClashOverlay';
 import { Confetti } from '../components/Confetti';
 import { Portret } from '../components/Portret';
 import { Ionicons } from '@expo/vector-icons';
@@ -63,6 +64,9 @@ export function BattleScreen({
   const [last, setLast] = useState<RoundResult | null>(null);
   const [chosen, setChosen] = useState<StatKey | null>(null);
   const [banner, setBanner] = useState(false);
+  // dok se Rikijeva karta okreće nazad (poslije "Dalje"), i dalje se crta stara karta — inače bi se
+  // njegova sljedeća karta na tren vidjela licem prije poteza
+  const [flipBack, setFlipBack] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
   const [fact, setFact] = useState('');
   const busy = useRef(false);
@@ -90,12 +94,6 @@ export function BattleScreen({
       const { state: next, result } = playRound(state, stat, CARDS, rng);
       setLast(result);
       onRound?.(result);
-      if (result.outcome === 'player') {
-        setConfettiKey((v) => v + 1);
-        vibrate.success();
-      } else if (result.outcome === 'riki') {
-        vibrate.warning();
-      }
       const factCard = result.outcome === 'riki' ? result.rikiCard : rng() < 0.5 ? result.playerCard : result.rikiCard;
       setFact(`${CARDS[factCard].ime.bs}: ${randomFact(factCard)}`);
       setState(next);
@@ -105,6 +103,8 @@ export function BattleScreen({
   }
 
   function next() {
+    setFlipBack(true);
+    setTimeout(() => setFlipBack(false), 560);
     setBanner(false);
     setChosen(null);
     if (over) {
@@ -116,19 +116,12 @@ export function BattleScreen({
   if (!myId && !banner) return null;
 
   const shownMine = banner && last ? last.playerCard : myId;
-  const shownFoe = banner && last ? last.rikiCard : foeId;
+  const shownFoe = (banner || flipBack) && last ? last.rikiCard : foeId;
   const mine = CARDS[shownMine];
   const outcomeFor = (k: StatKey) => {
     if (!banner || !last || last.stat !== k || last.outcome === 'draw') return null;
     return last.outcome === 'player' ? 'win' : 'lose';
   };
-
-  const badge =
-    last?.outcome === 'player'
-      ? { text: 'Osvojio si!', color: colors.leaf }
-      : last?.outcome === 'riki'
-        ? { text: 'Riki uzima', color: colors.coral }
-        : { text: 'Neriješeno — karte idu u kasu', color: colors.inkSoft };
 
   const rikiPose: Pose = banner && last ? (last.outcome === 'riki' ? 'riki-moje' : last.outcome === 'player' ? 'riki-ljut' : 'riki-laze') : 'riki-laze';
   const vaskePose: Pose = banner && last ? (last.outcome === 'player' ? 'vaske-slavi' : last.outcome === 'riki' ? 'vaske-tuzan' : 'vaske-iznenadjen') : 'vaske-ohrabruje';
@@ -146,15 +139,11 @@ export function BattleScreen({
       <View style={styles.dim} pointerEvents="none" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.bar}>
-          <Pressable onPress={onExit} style={styles.exit}>
-            <Ionicons name="close" size={22} style={styles.exitText} />
-          </Pressable>
-          <View style={styles.roundPill}>
-            <Text style={styles.round} numberOfLines={1}>
-              {label ?? `Nivo ${level.id}`} · Runda {Math.min(state.round + (banner ? 0 : 1), 12)}/12
-            </Text>
-          </View>
-          <View style={{ width: 42 }} />
+          <PlankIconButton name="close" onPress={onExit} label="Izađi" />
+          <PlankTag style={{ flex: 1 }}>
+            {label ?? `Nivo ${level.id}`} · Runda {Math.min(state.round + (banner ? 0 : 1), 12)}/12
+          </PlankTag>
+          <View style={{ width: 38 }} />
         </View>
         {level.lowerWins && <Text style={styles.rule}>MALI SU JAKI — manji broj pobjeđuje!</Text>}
 
@@ -173,9 +162,7 @@ export function BattleScreen({
         <View style={styles.rikiRow}>
           <View style={styles.rikiSide}>
             <Lik who="riki" pose={rikiPose} size={124} />
-            <View style={styles.sign}>
-              <Text style={styles.signText}>RIKI</Text>
-            </View>
+            <PlankTag style={styles.sign} radius={10}>RIKI</PlankTag>
           </View>
           {shownFoe && <FoeCard cardId={shownFoe} revealedStat={banner && last ? last.stat : chosen} />}
         </View>
@@ -223,22 +210,24 @@ export function BattleScreen({
         </View>
       </SafeAreaView>
 
-      <FactBanner
-        visible={banner}
-        badgeText={badge.text}
-        badgeColor={badge.color}
-        scoreText={
-          last ? `${STAT_INFO[last.stat].label}: ${fmt(last.playerValue)} naspram ${fmt(last.rikiValue)} ${STAT_INFO[last.stat].unit}` : ''
-        }
-        whyText={
-          last && last.outcome !== 'draw'
-            ? explainWin(last.outcome === 'player' ? last.playerCard : last.rikiCard, last.stat, level.lowerWins)
-            : 'Isti broj — niko ne pobjeđuje. Kasu uzima pobjednik sljedeće runde.'
-        }
-        factText={fact}
-        nextLabel={over ? 'Vidi rezultat' : 'Dalje'}
-        onNext={next}
-      />
+      {/* sudar karata: brojanje vrijednosti, gubitnik odleti u pobjednikov špil, Vaske kaže zanimljivost */}
+      {banner && last && (
+        <ClashOverlay
+          key={state.history.length}
+          result={last}
+          fact={fact}
+          nextLabel={over ? 'Vidi rezultat' : 'Dalje'}
+          onResult={() => {
+            if (last.outcome === 'player') {
+              setConfettiKey((v) => v + 1);
+              vibrate.success();
+            } else if (last.outcome === 'riki') {
+              vibrate.warning();
+            }
+          }}
+          onNext={next}
+        />
+      )}
 
       <Confetti burstKey={confettiKey} />
     </ImageBackground>
@@ -311,28 +300,15 @@ const styles = StyleSheet.create({
   dim: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8,40,52,0.18)' },
   safe: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingTop: 6, paddingBottom: 8, gap: 8 },
-  exit: {
-    width: 42, height: 42, borderRadius: 12, backgroundColor: colors.coral, borderWidth: 3, borderColor: '#fff',
-    alignItems: 'center', justifyContent: 'center', shadowColor: colors.coralDark, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0,
-  },
-  exitText: { color: '#fff' },
-  roundPill: {
-    flex: 1, alignItems: 'center', backgroundColor: '#1F5FA8', borderRadius: 999, borderWidth: 3, borderColor: '#fff', paddingVertical: 5, paddingHorizontal: 10,
-  },
-  round: { fontFamily: fonts.displayBold, fontSize: 16, color: '#fff', ...outline },
   rule: {
-    alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 12, color: '#5A3B00', backgroundColor: colors.gold,
-    borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3, overflow: 'hidden', marginBottom: 6,
+    alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 12, color: PLANK.edge, backgroundColor: '#F3E2BF',
+    borderRadius: 999, borderWidth: 2, borderColor: PLANK.edge, paddingHorizontal: 12, paddingVertical: 3, overflow: 'hidden', marginBottom: 6,
   },
   goal: { alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 13, color: '#fff', marginBottom: 6, ...outline },
-  pot: { alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 12, color: '#5A3B00', backgroundColor: colors.gold, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden', marginTop: -4, marginBottom: 4 },
+  pot: { alignSelf: 'center', fontFamily: fonts.bodyBlack, fontSize: 12, color: PLANK.edge, backgroundColor: '#F3E2BF', borderWidth: 2, borderColor: PLANK.edge, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden', marginTop: -4, marginBottom: 4 },
   rikiRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 18, paddingHorizontal: 16, marginBottom: 8 },
   rikiSide: { alignItems: 'center' },
-  sign: {
-    marginTop: -14, backgroundColor: '#B9824A', borderWidth: 3, borderColor: '#6B4220', borderRadius: 10,
-    paddingHorizontal: 14, paddingVertical: 2, transform: [{ rotate: '-3deg' }],
-  },
-  signText: { fontFamily: fonts.displayBold, fontSize: 17, color: '#3E2410', letterSpacing: 1 },
+  sign: { marginTop: -14, transform: [{ rotate: '-3deg' }] },
   myCard: {
     alignSelf: 'center', backgroundColor: '#FFC93C', borderRadius: 22, borderWidth: 4, borderColor: '#FFE9A3', padding: 6,
     shadowColor: '#B97A00', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 1, shadowRadius: 0, elevation: 8,

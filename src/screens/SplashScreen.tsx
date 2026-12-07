@@ -9,6 +9,7 @@ import Animated, { useSharedValue, useAnimatedStyle, withTiming, withRepeat, wit
 import { UI } from '../components/ui';
 import { BALKAN_IDS, CARDS, randomFact } from '../game/display';
 import { colors } from '../theme';
+import { Plank, PlankCard, PLANK, plankText } from '../components/Plank';
 
 export const SPLASH_MS = 3000;
 const TIP_MS = 2600;
@@ -72,16 +73,21 @@ export function SplashScreen({ ready }: { ready: boolean }) {
         <Logo width={logoW} />
       </Animated.View>
       <View style={styles.bottom}>
-        <View style={styles.factBox}>
+        <PlankCard innerStyle={styles.factBox}>
           <Text style={styles.factTitle}>Da li znaš?</Text>
           <Text style={styles.fact}>
             <Text style={styles.factName}>{fact.name}: </Text>
             {fact.text}
           </Text>
-        </View>
-        <View style={styles.track}>
-          <Animated.View style={[styles.fill, barStyle]} />
-        </View>
+        </PlankCard>
+        {/* traka u drvenom okviru, punjenje toplo zlatno */}
+        <Plank radius={12}>
+          <View style={styles.trackPad}>
+            <View style={styles.track}>
+              <Animated.View style={[styles.fill, barStyle]} />
+            </View>
+          </View>
+        </Plank>
         <Text style={styles.loading}>Učitavam Atlas…</Text>
       </View>
     </ImageBackground>
@@ -92,11 +98,12 @@ const styles = StyleSheet.create({
   bg: { flex: 1, backgroundColor: '#1B6E8C', justifyContent: 'space-between' },
   logoWrap: { alignItems: 'center', paddingTop: '14%' },
   bottom: { padding: 22, paddingBottom: 34, gap: 10 },
-  factBox: { backgroundColor: 'rgba(255,248,236,0.94)', borderRadius: 18, borderWidth: 3, borderColor: colors.wood, padding: 12, gap: 4 },
+  factBox: { padding: 12, gap: 4 },
   factTitle: { fontFamily: 'Fredoka_700Bold', fontSize: 15, color: colors.wood },
   factName: { fontFamily: 'Nunito_900Black', color: colors.wood },
   fact: { fontFamily: 'Nunito_700Bold', fontSize: 14, lineHeight: 19, color: '#0E2A24' },
-  track: { height: 18, borderRadius: 9, backgroundColor: 'rgba(14,42,36,0.55)', borderWidth: 2, borderColor: colors.paper, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#FFB223', borderRadius: 9 },
-  loading: { fontFamily: 'Fredoka_700Bold', fontSize: 15, color: '#fff', textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 3 },
+  trackPad: { padding: 5 },
+  track: { height: 14, borderRadius: 7, backgroundColor: 'rgba(40,18,0,0.55)', borderWidth: 1.5, borderColor: PLANK.edge, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: '#E8B04A', borderRadius: 7 },
+  loading: { fontFamily: 'Fredoka_700Bold', fontSize: 15, textAlign: 'center', ...plankText },
 });

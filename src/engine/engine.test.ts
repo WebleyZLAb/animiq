@@ -396,7 +396,7 @@ test('XP krivulja i nagrade za nivo', () => {
 
 // ---------- znanje, dnevna staza, Igraonica ----------
 import { learnOne, knowLevel, dayKey } from './knowledge.ts';
-import { dailyFor, canClaim, dailyPrize } from './daily.ts';
+import { dailyFor, canClaim, dailyPrize, readyCount } from './daily.ts';
 import { playDayFor, playReward, rewardedLeft } from './playroom.ts';
 
 test('znanje: poznata na 3 tačna, savladana tek na 5 tačnih u 2 dana', () => {
@@ -429,10 +429,15 @@ test('dnevna staza: koraci po broju igara, novi dan briše stazu', () => {
   const rng = makeRng(7);
   for (let i = 0; i < 50; i++) {
     const p = dailyPrize('skrinja', rng, ['vidra', 'ris']);
-    assert.ok(p.shells >= 30 && p.shells <= 80 && p.card && p.pearls <= 2);
+    assert.ok(p.shells >= 30 && p.shells <= 80 && !p.card && p.pearls <= 2);
     const u = dailyPrize('ulaz', rng, []);
     assert.ok(u.shells >= 10 && u.shells <= 20 && u.fish <= 1);
+    const g = dailyPrize('bonus', rng, ['vidra', 'ris']);
+    assert.ok(g.shells >= 100 && g.shells <= 150 && g.card && g.pearls >= 1 && g.pearls <= 2);
   }
+  assert.equal(readyCount(d), 1);
+  assert.equal(readyCount({ ...d, games: 3 }), 3);
+  assert.equal(readyCount({ ...d1, games: 3 }), 2);
 });
 
 test('Igraonica: 3 nagradne igre po igri dnevno, pa za zabavu', () => {

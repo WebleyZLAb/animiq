@@ -3,7 +3,7 @@
 // Zvjezdice po broju grešaka: 3★ bez greške · 2★ jedna · 1★ dvije.
 
 import { BgSafeArea } from '../components/BgSafeArea';
-import { Plank, PlankCard, plankText } from '../components/Plank';
+import { Plank, PlankCard, PlankTag, plankText } from '../components/Plank';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
@@ -85,7 +85,9 @@ export function TrickScreen({
             </View>
           </Plank>
         </Pressable>
-        <Text style={styles.title}>Rikijeva varka · {i + 1}/{items.length}</Text>
+        <View style={styles.titleWrap}>
+          <PlankTag>Rikijeva varka · {i + 1}/{items.length}</PlankTag>
+        </View>
         <Text style={styles.mistakes}>{Array.from({ length: mistakes }, (_, k) => <Ionicons key={k} name="close-circle" size={16} color={colors.coral} />)}</Text>
       </View>
 
@@ -103,7 +105,7 @@ export function TrickScreen({
           <Portret id={t.zivotinja} size={84} style={{ alignSelf: 'center', marginTop: 6 }} />
         </PlankCard>
         {pipHint === t.id && !answered && (
-          <Text style={styles.pip}>Pip (sneno): „Mmm... mislim da je ovo stvarno tačno...“</Text>
+          <Text style={styles.pip}>Pero (sneno): „Mmm... mislim da je ovo stvarno tačno...“</Text>
         )}
       </View>
 
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   iconBtnWrap: {},
   iconBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   iconBtnText: { fontSize: 16, color: colors.plaque, fontFamily: fonts.bodyBlack },
-  title: { flex: 1, textAlign: 'center', fontFamily: fonts.display, fontSize: 15, ...plankText },
+  titleWrap: { flex: 1, alignItems: 'center' },
   mistakes: { width: 60, textAlign: 'right', fontSize: 12 },
   intro: { fontFamily: fonts.body, fontSize: 15, ...plankText, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 },
   stage: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12, paddingHorizontal: 18 },

@@ -7,27 +7,26 @@ import { Text } from '../components/AppText';
 import { Logo } from '../components/Logo';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay } from 'react-native-reanimated';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts } from '../theme';
 import { Vaske, SpeechBubble } from '../components/Vaske';
 import { Lik } from '../components/Lik';
 import { Plank, PlankButton, plankText, PLANK } from '../components/Plank';
 import { TopHud } from '../components/TopHud';
 import { UI, ICON, type IconName } from '../components/ui';
 import { Surface } from '../components/Surface';
-import { withIcons } from '../components/IconText';
 import type { TokenItem } from '../components/Token';
 import { RewardFlow, type Reward } from '../components/three/RewardFlow';
 import type { ChestKind } from '../components/three/ChestScene';
 import { NameModal } from '../components/NameModal';
 import { useGame } from '../state/game';
 import { EPISODES, BOSS } from '../engine/levels';
-import { DAILY_STEPS, canClaim, dailyFor, type DailyStep } from '../engine/daily';
+import { dailyFor, readyCount, type DailyStep } from '../engine/daily';
+import { DailyRewardsModal } from '../components/DailyRewardsModal';
 import { dayKey } from '../engine/knowledge';
 
 const ALL_LEVELS = [...EPISODES.flatMap((e) => e.levels.map((l) => l.id)), BOSS.id];
 // koja škrinja se otvara za koji korak dnevne nagrade
 const STEP_CHEST: Record<DailyStep, ChestKind> = { ulaz: 'drvena', skrinja: 'srebrna', bonus: 'zlatna' };
-const STEP_ICON: Record<DailyStep, IconName> = { ulaz: 'skrinja', skrinja: 'kalendar', bonus: 'trofej' };
 
 // Kamen u sredini rijeke na pozadini home-bg (688×1024): gdje mu je vrh, u dijelovima slike.
 // Vaske stoji na njemu na svakoj veličini ekrana (pozadina je "cover", pa se računa isto kao ona).
@@ -56,9 +55,11 @@ export function HomeScreen({
   const daily = dailyFor(useGame((s) => s.daily), dayKey(Date.now()));
   const claimDaily = useGame((s) => s.claimDaily);
   const [reward, setReward] = React.useState<Reward | null>(null);
+  const [dailyOpen, setDailyOpen] = React.useState(false);
   const claim = (step: DailyStep) => {
     const p = claimDaily(step);
     if (!p) return;
+    setDailyOpen(false);
     const items: TokenItem[] = [{ n: p.shells, icon: 'skoljka' }];
     if (p.fish) items.push({ n: p.fish, icon: 'ribica' });
     if (p.pearls) items.push({ n: p.pearls, icon: 'biser' });
@@ -92,20 +93,7 @@ export function HomeScreen({
 
         <View style={styles.scene}>
           <View style={styles.badges}>
-            {DAILY_STEPS.map((st) => {
-              const got = daily.claimed.includes(st.id);
-              const ready = canClaim(daily, st.id);
-              return (
-                <Badge
-                  key={st.id}
-                  icon={STEP_ICON[st.id]}
-                  label={got ? 'uzeto' : ready ? 'Otvori!' : st.games ? `${st.games}. igra` : st.prize}
-                  ready={ready}
-                  got={got}
-                  onPress={() => claim(st.id)}
-                />
-              );
-            })}
+            <Badge icon="skrinja" label={'Dnevne\nnagrade'} count={readyCount(daily)} onPress={() => setDailyOpen(true)} />
           </View>
 
           {!saved && (
@@ -151,6 +139,7 @@ export function HomeScreen({
               : 'Hej! Nastavljamo gdje smo stali?'
         }
       />
+      {dailyOpen && <DailyRewardsModal daily={daily} onOpen={claim} onClose={() => setDailyOpen(false)} />}
       {!nickname && <NameModal />}
       <RewardFlow
         reward={reward}
@@ -177,25 +166,33 @@ function TalkBubble({ text, left, bottom, width, dotsX }: { text: string; left: 
   );
 }
 
-function Badge({ icon, label, ready, got, onPress }: { icon: IconName; label: string; ready: boolean; got: boolean; onPress: () => void }) {
+// Dugme "Dnevne nagrade" lijevo: škrinja sa natpisom u dva reda; crveni bedž broji koliko je
+// škrinja spremno za otvaranje (dugme pulsira dok ih ima).
+function Badge({ icon, label, count, onPress }: { icon: IconName; label: string; count: number; onPress: () => void }) {
+  const ready = count > 0;
   const pulse = useSharedValue(1);
   useEffect(() => {
     pulse.value = ready ? withRepeat(withSequence(withTiming(1.08, { duration: 600 }), withTiming(1, { duration: 600 })), -1) : withTiming(1);
   }, [ready, pulse]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
   return (
-    <Pressable disabled={!ready} onPress={onPress}>
+    <Pressable onPress={onPress} accessibilityLabel="Dnevne nagrade">
       <Animated.View style={[styles.badge, style]}>
-        <Plank radius={29} edge={ready ? colors.gold : got ? colors.leaf : undefined}>
+        <Plank radius={29} edge={ready ? colors.gold : undefined}>
           <View style={styles.badgeRing}>
             <Surface texture="parchmentGlow" style={styles.badgeCircle}>
-              <Image source={ICON[icon]} style={[styles.badgeIcon, !ready && !got && { opacity: 0.6 }]} />
+              <Image source={ICON[icon]} style={styles.badgeIcon} />
             </Surface>
           </View>
         </Plank>
-        <Plank radius={radii.pill} edge={ready ? colors.gold : undefined} style={styles.badgeLabelWrap}>
-          <Text style={styles.badgeLabel} numberOfLines={1}>{withIcons(label, 11)}</Text>
+        <Plank radius={12} edge={ready ? colors.gold : undefined} style={styles.badgeLabelWrap}>
+          <Text style={styles.badgeLabel} numberOfLines={2}>{label}</Text>
         </Plank>
+        {ready && (
+          <View style={styles.count}>
+            <Text style={styles.countText}>{count}</Text>
+          </View>
+        )}
       </Animated.View>
     </Pressable>
   );
@@ -207,7 +204,9 @@ function NavItem({ icon, label, onPress, locked, soon }: { icon: IconName; label
       <PlankTile>
           <Image source={ICON[icon]} style={[styles.navIcon, locked && { opacity: 0.45 }]} />
         {locked && <Image source={ICON.lokot} style={styles.lock} />}
-        <Text style={[styles.navLabel, locked && { color: colors.inkSoft }]}>{soon ? 'USKORO' : label}</Text>
+        <Text style={[styles.navLabel, locked && { color: colors.inkSoft }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          {soon ? 'USKORO' : label}
+        </Text>
       </PlankTile>
     </Pressable>
   );
@@ -230,9 +229,14 @@ const styles = StyleSheet.create({
   badge: { alignItems: 'center', width: 74 },
   badgeRing: { padding: 4 },
   badgeCircle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.6)' },
-  badgeIcon: { width: 44, height: 44, resizeMode: 'contain' },
+  badgeIcon: { width: 36, height: 36, resizeMode: 'contain' },
   badgeLabelWrap: { marginTop: -10 },
-  badgeLabel: { fontFamily: fonts.bodyBlack, fontSize: 10.5, paddingHorizontal: 8, paddingVertical: 2, ...plankText },
+  badgeLabel: { fontFamily: fonts.bodyBlack, fontSize: 10.5, lineHeight: 12, textAlign: 'center', paddingHorizontal: 8, paddingVertical: 3, ...plankText },
+  count: {
+    position: 'absolute', top: -4, right: 2, minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 5,
+    backgroundColor: '#E53935', borderWidth: 2.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
+  },
+  countText: { fontFamily: fonts.bodyBlack, fontSize: 13, lineHeight: 15, color: '#FFFFFF' },
   riki: { position: 'absolute', right: -6, top: '22%', transform: [{ rotate: '-6deg' }] },
   vaske: { position: 'absolute', width: VASKE_SIZE },
   talk: { position: 'absolute' },
@@ -244,5 +248,5 @@ const styles = StyleSheet.create({
   tile: { alignItems: 'center', paddingVertical: 4, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)' },
   navIcon: { width: 42, height: 42, resizeMode: 'contain' },
   lock: { position: 'absolute', top: 2, right: 6, width: 16, height: 16, resizeMode: 'contain' },
-  navLabel: { fontFamily: fonts.displayBold, fontSize: 12, color: colors.plaque, ...outline, textShadowColor: 'transparent' },
+  navLabel: { fontFamily: fonts.displayBold, fontSize: 11, letterSpacing: -0.2, color: colors.plaque, ...outline, textShadowColor: 'transparent' },
 });

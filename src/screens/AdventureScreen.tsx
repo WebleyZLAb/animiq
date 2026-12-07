@@ -7,7 +7,7 @@ import { View, StyleSheet, Pressable, ScrollView, Image, ImageBackground, useWin
 import { Text } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay, withSpring, Easing } from 'react-native-reanimated';
 import { colors, fonts, radii } from '../theme';
 import {
   EPISODES,
@@ -22,20 +22,26 @@ import {
   type LevelDef,
   type LevelType,
 } from '../engine/levels';
-import { COMIC, LEVEL_INTRO, GATE_LINES, SPEAKER } from '../game/script';
+import { COMIC, LEVEL_INTRO } from '../game/script';
 import { withIcons } from '../components/IconText';
 import { CARDS, HABITAT_PHASES } from '../game/display';
 import { ChunkyButton } from '../components/ChunkyButton';
 import { Surface } from '../components/Surface';
-import { PlankCard, Plank, PlankButton, PLANK, plankText } from '../components/Plank';
+import { PlankCard, Plank, PlankButton, PlankIconButton, PLANK, plankText } from '../components/Plank';
 import { Ionicons } from '@expo/vector-icons';
 import { TopHud } from '../components/TopHud';
 import { Lik, type Pose } from '../components/Lik';
-import { ICON, MAP_BG, type IconName } from '../components/ui';
+import { ICON, ICON_EXTRA, MAP_BG, type IconName } from '../components/ui';
 import { ComicScreen } from './ComicScreen';
+import { SpeakerBubble } from '../components/SpeakerBubble';
+import { Badge, BadgeFrame } from '../components/Badge';
+import { HelpSheet, type HelpItem } from '../components/HelpSheet';
+import { BossIntro } from '../components/BossIntro';
 import { useGame, GOLDEN_PAGE_ID, GOLDEN_PAGE_PEARLS } from '../state/game';
 import { levelFromXp, xpForNext } from '../engine/economy';
 import { phaseComplete } from '../engine/habitat';
+
+const MEDALJA = require('../../assets/ui/nivo-medalja.webp');
 
 
 const xpToLevel = (xp: number, target: number) => {
@@ -46,7 +52,7 @@ const xpToLevel = (xp: number, target: number) => {
 
 // Polja mape: nacrtane ikone (duel, upoznaj, izazov) ili lik koji vodi taj nivo (kviz, varka, šef).
 const ICON_IMG: Partial<Record<LevelType, IconName>> = { duel: 'duel', upoznaj: 'upoznaj', izazov: 'izazov' };
-const ICON_LIK: Partial<Record<LevelType, Pose>> = { kviz: 'sofija-objasnjava', varka: 'riki-laze', sef: 'riki-moje' };
+const ICON_LIK: Partial<Record<LevelType, Pose>> = { kviz: 'sofija-objasnjava', varka: 'riki-laze', sef: 'riki-ruke' };
 
 function levelTitle(l: LevelDef): string {
   switch (l.type) {
@@ -75,6 +81,8 @@ type Node =
   | { kind: 'level'; key: string; seg: number; x: number; y: number; level: LevelDef; ep: EpisodeDef | null; unlocked: boolean; done: boolean; stars: number }
   | { kind: 'chest'; key: string; seg: number; x: number; y: number; ep: EpisodeDef | null; ready: boolean; opened: boolean; unlocked: boolean };
 
+const MIN_GAP = 0.25;
+
 /** Položaji čvorova: segment 0 = Ep. 1 (dno mape) … 3 = šef (vrh). x, y su udjeli segmenta. */
 function buildNodes(levels: Record<string, number>, chests: string[]): Node[] {
   const out: Node[] = [];
@@ -82,9 +90,25 @@ function buildNodes(levels: Record<string, number>, chests: string[]): Node[] {
     const open = episodeOpen(s, chests);
     const n = ep.levels.length + 1;
     const allDone = ep.levels.every((l) => l.id in levels);
+    // Oba kraja segmenta (do ~0.17 od spoja) ostaju slobodna: na spoju stoji natpis epizode, pa ni
+    // zvjezdice ispod donjeg polja ne smiju da dođu do njega. Susjedna polja moraju biti bar
+    // MIN_GAP daleko (u širinama mape; segment je visok 1.5 širine), inače se polje gurne u stranu.
+    let px = -1;
+    let py = -1;
     for (let j = 0; j < n; j++) {
-      const y = 0.88 - (j * 0.76) / (n - 1);
-      const x = 0.5 + 0.27 * Math.sin(j * 1.15 + s * 1.7);
+      const y = 0.83 - (j * 0.66) / (n - 1);
+      let x = 0.5 + 0.27 * Math.sin(j * 1.15 + s * 1.7);
+      if (j > 0) {
+        const dy = (py - y) * 1.5;
+        const needDx = Math.sqrt(Math.max(0, MIN_GAP * MIN_GAP - dy * dy));
+        if (Math.abs(x - px) < needDx) {
+          const right = px + needDx;
+          const left = px - needDx;
+          x = right <= 0.86 && (x >= px || left < 0.14) ? right : Math.max(0.14, left);
+        }
+      }
+      px = x;
+      py = y;
       if (j < ep.levels.length) {
         const l = ep.levels[j];
         out.push({ kind: 'level', key: l.id, seg: s, x, y, level: l, ep, unlocked: open && isUnlocked(ep, j, levels), done: l.id in levels, stars: levels[l.id] ?? 0 });
@@ -95,8 +119,7 @@ function buildNodes(levels: Record<string, number>, chests: string[]): Node[] {
   });
   const bOpen = bossOpen(chests);
   const won = BOSS.id in levels;
-  out.push({ kind: 'level', key: BOSS.id, seg: 3, x: 0.5, y: 0.3, level: BOSS, ep: null, unlocked: bOpen, done: won, stars: levels[BOSS.id] ?? 0 });
-  out.push({ kind: 'chest', key: 'chest-sef', seg: 3, x: 0.8, y: 0.13, ep: null, ready: won && !chests.includes(BOSS_CHEST_ID), opened: chests.includes(BOSS_CHEST_ID), unlocked: won });
+  out.push({ kind: 'level', key: BOSS.id, seg: 3, x: 0.5, y: 0.58, level: BOSS, ep: null, unlocked: bOpen, done: won, stars: levels[BOSS.id] ?? 0 });
   return out;
 }
 
@@ -106,39 +129,67 @@ export function AdventureScreen({
   onChest,
   onBossChest,
   message,
+  justDone,
+  onJustDoneSeen,
+  justOpened,
+  onJustOpenedSeen,
 }: {
   onBack: () => void;
   onPlay: (level: LevelDef) => void;
   onChest: (ep: EpisodeDef) => void;
   onBossChest: () => void;
   message?: string;
+  /** nivo koji je upravo pređen: njegove zvjezdice / pečat se animiraju pri dolasku na mapu */
+  justDone?: string | null;
+  onJustDoneSeen?: () => void;
+  /** segment (1-3) koji je upravo otvoren škrinjom: magla se nad njim digne, a kamera pređe na njega */
+  justOpened?: number | null;
+  onJustOpenedSeen?: () => void;
 }) {
+  const [fresh] = useState(justDone ?? null);
+  const [reveal] = useState(justOpened ?? null);
+  const fogLift = useSharedValue(0);
+  const fogLiftStyle = useAnimatedStyle(() => ({
+    opacity: 1 - fogLift.value,
+    transform: [{ translateY: -fogLift.value * 120 }, { scaleX: 1 + fogLift.value * 0.15 }],
+  }));
+  useEffect(() => {
+    if (justDone) onJustDoneSeen?.();
+    if (justOpened != null) onJustOpenedSeen?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const levels = useGame((s) => s.levels);
   const chests = useGame((s) => s.chestsOpened);
   const boss = useGame((s) => s.boss);
   const xp = useGame((s) => s.xp);
   const habitat = useGame((s) => s.habitat);
-  const cards = useGame((s) => s.cards);
   const claimGolden = useGame((s) => s.claimGoldenPage);
   const [tab] = useState(() => currentTab(chests));
   const seenComics = useGame((s) => s.seenComics) ?? [];
   const markComicSeen = useGame((s) => s.markComicSeen);
   const [replay, setReplay] = useState(false);
   const [goldenMsg, setGoldenMsg] = useState('');
+  const [help, setHelp] = useState(false);
+  // Rikijev ulazak (jednom): kad je šef sljedeći, a magla se već digla
+  const [bossIntroReady, setBossIntroReady] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const { width: winW, height: winH } = useWindowDimensions();
   const W = Math.min(winW, 520);
   const segH = W * 1.5;
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollY = useRef(0);
 
   const nodes = useMemo(() => buildNodes(levels, chests), [levels, chests]);
-  const current = nodes.find((n) => (n.kind === 'level' ? n.unlocked && !n.done : n.ready)) ?? nodes[nodes.length - 2];
+  const current = nodes.find((n) => (n.kind === 'level' ? n.unlocked && !n.done : n.ready)) ?? nodes[nodes.length - 1];
   // segment s je na vrhu kad je s = 3; apsolutni y u sadržaju mape:
   // Zaglavlje (HUD + napredak) lebdi iznad mape; mapa ide od samog vrha ekrana.
   const insets = useSafeAreaInsets();
   const [headerH, setHeaderH] = useState(0);
   // Blok iznad mape (kapija, zlatna stranica) leži na gornjem segmentu; mapa počinje ispod njega.
-  const [extrasH, setExtrasH] = useState(0);
+  // visina sadržaja bloka (bez razmaka za zaglavlje); ukupna visina se računa, jer se zaglavlje
+  // izmjeri kasnije, a onLayout spoljnog bloka se na webu ne javi ponovo kad mu naraste padding
+  const [extrasInner, setExtrasInner] = useState(0);
+  const extrasH = extrasInner && headerH ? headerH + 12 + extrasInner + 12 : 0;
   const absY = (n: { seg: number; y: number }) => extrasH + (3 - n.seg) * segH + n.y * segH;
 
   const isBossTab = tab === EPISODES.length;
@@ -152,10 +203,71 @@ export function AdventureScreen({
   useEffect(() => {
     if (showComic || !extrasH) return;
     const y = absY(current) - winH * 0.45;
+    const prevChest = reveal != null ? nodes.find((n) => n.kind === 'chest' && n.seg === reveal - 1) : undefined;
+    if (prevChest && fogLift.value === 0 && reveal === 3) {
+      // šef: kreni od otvorene škrinje; magla se diže, a kameru do vrha vodi Rikijev ulazak (ispod)
+      const timers = [
+        setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, absY(prevChest) - winH * 0.6), animated: false }), 30),
+        setTimeout(() => {
+          fogLift.value = withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.cubic) });
+        }, 600),
+      ];
+      return () => timers.forEach(clearTimeout);
+    }
+    if (prevChest && fogLift.value === 0) {
+      // nova epizoda: kreni od otvorene škrinje, pa kamera polako gore dok se magla diže
+      const timers = [
+        setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, absY(prevChest) - winH * 0.6), animated: false }), 30),
+        setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, y), animated: true }), 700),
+        setTimeout(() => {
+          fogLift.value = withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.cubic) });
+        }, 900),
+      ];
+      return () => timers.forEach(clearTimeout);
+    }
     const t = setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, y), animated: false }), 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showComic, extrasH, segH]);
+
+  const bossIntro = !showComic && !!extrasH && current.key === BOSS.id && !seenComics.includes(BOSS_INTRO_ID);
+  useEffect(() => {
+    if (!bossIntro) return;
+    const t = setTimeout(() => setBossIntroReady(true), 350);
+    return () => clearTimeout(t);
+  }, [bossIntro]);
+
+  // Dok Riki stoji preko zatamnjenja, kamera se polako digne od trenutnog mjesta do samog vrha mape,
+  // pa kad se Riki skloni vidi se cijela slika (Mediteran, Zlatna stranica, šef).
+  const cameraUp = bossIntro && bossIntroReady;
+  useEffect(() => {
+    if (!cameraUp) return;
+    let raf = 0;
+    const t = setTimeout(() => {
+      const from = scrollY.current;
+      const t0 = Date.now();
+      const step = () => {
+        const k = Math.min(1, (Date.now() - t0) / CAMERA_UP_MS);
+        const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        scroll.current?.scrollTo({ y: from * (1 - e), animated: false });
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+    };
+  }, [cameraUp]);
+
+  // Zlatna škrinja šefa nije polje na mapi: otvori se sama čim se poslije pobjede dođe na mapu.
+  const bossChestDue = !showComic && BOSS.id in levels && !chests.includes(BOSS_CHEST_ID);
+  useEffect(() => {
+    if (!bossChestDue) return;
+    const t = setTimeout(onBossChest, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bossChestDue]);
 
   if (showComic) {
     return (
@@ -173,9 +285,6 @@ export function AdventureScreen({
 
   const allIds = [...EPISODES.flatMap((e) => e.levels.map((l) => l.id)), BOSS.id];
   const done = allIds.filter((id) => id in levels).length;
-  const owned = Object.values(cards).filter((c) => c.status === 'imam').length;
-  const epNow = EPISODES.findIndex((e) => !e.levels.every((l) => l.id in levels));
-  const where = epNow === -1 ? (BOSS.id in levels ? 'Balkan je spašen!' : 'Šef Balkana') : `Epizoda ${EPISODES[epNow].number}: ${EPISODES[epNow].title.bs}`;
   const goldenThree = STARRED_LEVELS.filter((id) => levels[id] === 3).length;
   const sel = nodes.find((n) => n.key === picked) ?? null;
 
@@ -184,6 +293,7 @@ export function AdventureScreen({
   for (let i = 1; i < nodes.length; i++) {
     const a = nodes[i - 1];
     const b = nodes[i];
+    if (a.seg !== b.seg) continue; // epizode se ne spajaju tačkicama: između njih je magla / prelaz
     const ax = a.x * W, ay = absY(a), bx = b.x * W, by = absY(b);
     const steps = Math.max(3, Math.round(Math.hypot(bx - ax, by - ay) / 22));
     for (let k = 1; k < steps; k++) {
@@ -193,10 +303,14 @@ export function AdventureScreen({
   }
 
   const segInfo = [
-    ...EPISODES.map((e, s) => ({ title: `Epizoda ${e.number} · ${e.title.bs}`, open: episodeOpen(s, chests), lock: `Otvara se kad otvoriš škrinju Epizode ${s}.` })),
-    { title: 'Šef · Brana-matik 3000', open: bossOpen(chests), lock: 'Šef čeka kad završiš Epizodu 3.' },
+    ...EPISODES.map((e, s) => ({ title: `Epizoda ${e.number} · ${e.title.bs}`, open: episodeOpen(s, chests) })),
+    { title: 'Šef · Brana-matik 3000', open: bossOpen(chests) },
   ];
 
+
+  // natpis segmenta i stoji na spoju sa segmentom iznad (gornji, bez spoja, malo ispod vrha mape)
+  const bossNode = nodes.find((n) => n.key === BOSS.id)!;
+  const labelY = (i: number) => (i === 0 ? absY(bossNode) - BOSS_SIZE / 2 - LABEL_H / 2 - 2 : extrasH + i * segH);
 
   // Zaključani segmenti su uvijek gornji (otvaraju se odozdo); magla ide do dna zadnjeg zaključanog.
   const lockedTop = [3, 2, 1, 0].findIndex((s) => segInfo[s].open);
@@ -225,6 +339,19 @@ export function AdventureScreen({
               <LinearGradient colors={[FOG, 'rgba(226,232,236,0)']} style={{ height: FOG_FADE }} />
             </View>
           )}
+          {reveal != null && (() => {
+            // magla nad upravo otvorenim segmentom (diže se i nestaje)
+            const i = 3 - reveal;
+            const top = i === 0 ? 0 : extrasH + i * segH - SEAM;
+            const solid = extrasH + (i + 1) * segH + SEAM - top;
+            return (
+              <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top, width: W }, fogLiftStyle]}>
+                {i > 0 && <LinearGradient colors={['rgba(226,232,236,0)', FOG]} style={{ height: FOG_FADE, marginTop: -FOG_FADE }} />}
+                <View style={[styles.fogSolid, { height: solid }]} />
+                <LinearGradient colors={[FOG, 'rgba(226,232,236,0)']} style={{ height: FOG_FADE }} />
+              </Animated.View>
+            );
+          })()}
           {[1, 2, 3].map((i) =>
             // Spoj dvije otvorene slike: tanka izmaglica da prelaz ne bude oštra linija.
             extrasH + i * segH > fogBottom ? (
@@ -237,9 +364,10 @@ export function AdventureScreen({
             ) : null,
           )}
           {[3, 2, 1, 0].map((s, i) => (
-            <Surface key={`label-${s}`} texture="parchmentFlat" style={[styles.segLabel, { top: extrasH + i * segH + (s === 3 ? segH * 0.06 : 14) }]}>
-              <Text style={styles.segLabelText}>{segInfo[s].title}</Text>
-            </Surface>
+            // natpis epizode kao traka-bedž, na sredini maglenog prelaza iznad svog dijela mape
+            <View key={`label-${s}`} pointerEvents="none" style={[styles.segLabel, { top: labelY(i) - LABEL_H / 2 }]}>
+              <Badge kind="traka" height={LABEL_H}>{segInfo[s].title}</Badge>
+            </View>
           ))}
 
           {dots.map((d, i) => (
@@ -253,71 +381,89 @@ export function AdventureScreen({
               x={n.x * W}
               y={absY(n)}
               current={n.key === current.key}
+              fresh={n.kind === 'level' && n.level.id === fresh}
               onPress={() => setPicked(n.key)}
             />
           ))}
 
+          {/* Vaske stoji pored trenutnog polja, iznad svih krugova, na strani gdje nema drugih polja */}
+          {current.kind === 'level' && current.key === BOSS.id && (
+            // pred šefom: Vaske u herojskoj pozi, iznad lijevog kraja bedža sa imenom šefa
+            <View pointerEvents="none" style={[styles.vaskeHere, { left: 14, top: labelY(0) - LABEL_H / 2 - VASKE_HERO - 64 }]}>
+              <Lik who="vaske" pose="vaske-heroj" size={VASKE_HERO} />
+            </View>
+          )}
+          {current.kind === 'level' && current.key !== BOSS.id && (() => {
+            const spot = vaskeSpot(
+              current.x * W,
+              absY(current),
+              nodes.filter((o) => o !== current).map((o) => ({ x: o.x * W, y: absY(o) })),
+              dots,
+              [0, 1, 2, 3].map((i) => ({ x: W / 2 - 150, y: labelY(i) - LABEL_H / 2, w: 300, h: LABEL_H })),
+              W,
+            );
+            return (
+              <View pointerEvents="none" style={[styles.vaskeHere, { left: spot.left, top: spot.top - VASKE_LIFT }]}>
+                <Lik who="vaske" pose="vaske-pokazuje" size={VASKE} style={spot.flip ? { transform: [{ scaleX: -1 }] } : undefined} />
+              </View>
+            );
+          })()}
+
           {[3, 2, 1, 0].map((s, i) =>
             !segInfo[s].open ? (
+              // zaključano: katanac, a ključ je škrinja s kraja prethodne epizode (objašnjenje je u pomoći)
               <View key={`lock-${s}`} pointerEvents="none" style={[styles.fogTextWrap, { top: extrasH + i * segH + segH * 0.5, width: W }]}>
-                <Plank radius={12}>
-                  <View style={{ padding: 5 }}>
-                    <Surface texture="parchmentGlow" style={styles.fogPill}>
-                      <View style={styles.cardRow}>
-                        <Image source={ICON.lokot} style={styles.fogIcon} />
-                        <Text style={styles.fogText}>{segInfo[s].lock}</Text>
-                      </View>
-                    </Surface>
-                  </View>
-                </Plank>
+                <BadgeFrame style={styles.fogPill}>
+                  <Image source={ICON.lokot} style={styles.fogIcon} />
+                  <Ionicons name="arrow-back" size={18} color={colors.plaque} />
+                  <Image source={ICON.skrinja} style={styles.fogIcon} />
+                </BadgeFrame>
               </View>
             ) : null,
           )}
 
-          <View style={[styles.extras, { width: W, paddingTop: headerH + 12 }]} onLayout={(e) => setExtrasH(e.nativeEvent.layout.height)}>
-          <Gate levels={levels} xp={xp} habitat={habitat} />
-          <GoldenPage
-            levels={levels}
-            claimed={chests.includes(GOLDEN_PAGE_ID)}
-            onClaim={() => setGoldenMsg(claimGolden() ? `Zlatna stranica je tvoja! +${GOLDEN_PAGE_PEARLS} ⚪` : '')}
-          />
-          {goldenMsg ? <Text style={styles.message}>{withIcons(goldenMsg)}</Text> : null}
+          <View style={[styles.extras, { width: W, paddingTop: headerH + 12 }]}>
+          <View style={styles.extrasInner} onLayout={(e) => setExtrasInner(e.nativeEvent.layout.height)}>
+          <View style={styles.tiles}>
+            <Gate levels={levels} xp={xp} habitat={habitat} onPress={() => setHelp(true)} />
+            <GoldenPage
+              levels={levels}
+              claimed={chests.includes(GOLDEN_PAGE_ID)}
+              onPress={() => setHelp(true)}
+              onClaim={() => setGoldenMsg(claimGolden() ? `Zlatna stranica je tvoja! +${GOLDEN_PAGE_PEARLS} ⚪` : '')}
+            />
+          </View>
+          {goldenMsg ? <MapToast text={goldenMsg} inline /> : null}
+          </View>
           </View>
         </View>
   );
 
   return (
     <View style={styles.safe}>
-      <ScrollView ref={scroll} style={StyleSheet.absoluteFill} contentContainerStyle={{ alignItems: 'center', paddingBottom: insets.bottom }}>
+      <ScrollView ref={scroll} onScroll={(e) => (scrollY.current = e.nativeEvent.contentOffset.y)} scrollEventThrottle={32} style={StyleSheet.absoluteFill} contentContainerStyle={{ alignItems: 'center', paddingBottom: insets.bottom }}>
         {mapArea}
       </ScrollView>
 
       <View style={[styles.header, { paddingTop: insets.top }]} onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)} pointerEvents="box-none">
       <TopHud onBack={onBack} />
-      <PlankCard style={styles.plaque} innerStyle={styles.plaqueInner}>
-        <View style={styles.plaqueHead}>
-          <Text style={[styles.plaqueTitle, { flex: 1 }]} numberOfLines={1}>Balkan · {where}</Text>
-          {tabOpen && (
-            <Pressable onPress={() => setReplay(true)} accessibilityLabel="Pogledaj priču ponovo">
-              <Plank radius={10}>
-                <Text style={styles.storyBtn}>PRIČA</Text>
-              </Plank>
-            </Pressable>
-          )}
-        </View>
-        <View style={styles.plaqueRow}>
+      <View style={styles.plaque}>
+        <BadgeFrame style={styles.progress}>
           <View style={styles.track}>
             <View style={[styles.fill, { width: `${(done / allIds.length) * 100}%` }]} />
           </View>
           <Text style={styles.plaqueNum}>{done}/{allIds.length}</Text>
-          <View style={styles.cardRow} accessibilityLabel="Zlatna stranica">
-            <Ionicons name="ribbon" size={15} color={colors.sunDark} />
-            <Text style={styles.plaqueGold}>{chests.includes(GOLDEN_PAGE_ID) ? '1/1' : '0/1'}</Text>
-          </View>
-        </View>
-        <Text style={styles.plaqueSub}>{done}/{allIds.length} nivoa · {owned} karata u Atlasu</Text>
-      </PlankCard>
-      {message ? <Text style={styles.message}>{message}</Text> : null}
+        </BadgeFrame>
+        {tabOpen && (
+          <Pressable onPress={() => setReplay(true)} accessibilityLabel="Pogledaj priču ponovo">
+            <Plank radius={10}>
+              <Text style={styles.storyBtn}>PRIČA</Text>
+            </Plank>
+          </Pressable>
+        )}
+        <PlankIconButton name="help" label="Pomoć" size={34} onPress={() => setHelp(true)} />
+      </View>
+      {message ? <MapToast text={message} /> : null}
       </View>
 
       {sel && (
@@ -337,18 +483,108 @@ export function AdventureScreen({
           goldenThree={goldenThree}
         />
       )}
+      {bossIntro && bossIntroReady && <BossIntro onDone={() => markComicSeen(BOSS_INTRO_ID)} />}
+      {help && <HelpSheet title="Kako ide mapa" items={mapHelp(levels, xp)} onClose={() => setHelp(false)} />}
     </View>
   );
 }
 
-function MapNode({ node, x, y, current, onPress }: { node: Node; x: number; y: number; current: boolean; onPress: () => void }) {
+// Sva objašnjenja mape (na samoj mapi su samo ikone i brojevi).
+function mapHelp(levels: Record<string, number>, xp: number): HelpItem[] {
+  const three = STARRED_LEVELS.filter((id) => levels[id] === 3).length;
+  return [
+    { icon: ICON.skrinja, text: 'Na kraju svake epizode čeka škrinja. Otvori je i magla se digne sa sljedeće epizode.' },
+    { icon: ICON_EXTRA.zvijezda, text: 'Nivo daje do 3 zvjezdice. Igraj ga ponovo da skupiš sve tri.' },
+    { icon: ICON.biser, text: `Zlatna stranica: ★★★ na svih ${STARRED_LEVELS.length} nivoa sa zvjezdicama (sada ${three}) donosi ${GOLDEN_PAGE_PEARLS} ⚪.` },
+    { icon: ICON.trofej, text: `Kapija za Mediteran se otvara kad pobijediš šefa, dođeš do nivoa igrača ${GATE_LEVEL} i središ faze 1-3 staništa.` },
+    { icon: MEDALJA, text: `Nivo igrača raste od ⭐ (do nivoa ${GATE_LEVEL} još ${xpToLevel(xp, GATE_LEVEL)}). Daju ih Igraonica, nivoi ponovljeni za 3★ i karte koje postanu poznate i savladane.` },
+    { text: 'Traka gore pokazuje koliko si nivoa prešao, a PRIČA ponovo pušta uvod epizode.' },
+  ];
+}
+
+// Obavještenje na mapi: drvena daščica sa pergamentom i Vaskeom koji javlja vijest. Spusti se
+// ispod zaglavlja, stoji nekoliko sekundi i izblijedi (tap je odmah skloni).
+function MapToast({ text, inline }: { text: string; inline?: boolean }) {
+  const [gone, setGone] = useState(false);
+  const v = useSharedValue(0);
+  useEffect(() => {
+    v.value = withSequence(
+      withTiming(1, { duration: 420, easing: Easing.out(Easing.back(1.4)) }),
+      withDelay(inline ? 600000 : 4800, withTiming(0, { duration: 450 })),
+    );
+    if (inline) return;
+    const t = setTimeout(() => setGone(true), 5800);
+    return () => clearTimeout(t);
+  }, [v, inline]);
+  const style = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ translateY: (1 - v.value) * -18 }] }));
+  if (gone) return null;
+  return (
+    <Animated.View style={[styles.toastWrap, style]}>
+      <Pressable onPress={() => setGone(true)}>
+        <PlankCard innerStyle={styles.toast}>
+          <Lik who="vaske" pose="vaske-slavi" size={44} />
+          <Text style={styles.toastText}>{withIcons(text)}</Text>
+        </PlankCard>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+const VASKE = 92;
+const BOSS_INTRO_ID = 'sef-ulaz';
+const BOSS_SIZE = 124;
+const CAMERA_UP_MS = 3000; // koliko se kamera diže do vrha dok Riki stoji
+const VASKE_HERO = 120; // krug sa Rikijem (šef) na vrhu mape
+const LABEL_H = 40; // visina trake sa natpisom epizode
+// nacrtani lik ima prazan prostor ispod šapa: podigni ga da stoji na tlu (kamenu), a ne da lebdi ispod
+const VASKE_LIFT = 18;
+
+/** Gdje Vaske stoji uz trenutno polje (x, y = centar polja). Pretraži okolinu i uzme najbliže mjesto
+ *  koje ne pokriva druga polja (ni zvjezdice ispod njih), tačkice staze ni oznake epizoda, i ne
+ *  izlazi iz ekrana; tako stane na slobodan kamen ili travu pored staze. Gleda dalje niz put (od polja). */
+type Box = { x: number; y: number; w: number; h: number };
+function vaskeSpot(x: number, y: number, nodes: { x: number; y: number }[], dots: { x: number; y: number }[], labels: Box[], W: number) {
+  const half = VASKE / 2;
+  let best = { left: x + 14, top: y + 49 - VASKE, flip: false, cost: Infinity };
+  for (let dx = -190; dx <= 190; dx += 10) {
+    for (let dy = -160; dy <= 90; dy += 10) {
+      const cx = x + dx;
+      const cy = y + dy;
+      const L = cx - half + 10; // lik ne ispunjava cijeli kvadrat: malo uži okvir
+      const R = cx + half - 10;
+      const T = cy - half + 4;
+      const B = cy + half;
+      if (L < 6 || R > W - 6) continue;
+      let cost = Math.hypot(dx, dy * 1.2);
+      const hit = (bx: number, by: number, bw: number, bh: number) =>
+        Math.max(0, Math.min(R, bx + bw) - Math.max(L, bx)) * Math.max(0, Math.min(B, by + bh) - Math.max(T, by));
+      // polje sa zvjezdicama/pečatom ispod (i samo trenutno polje)
+      for (const o of [{ x, y }, ...nodes]) cost += hit(o.x - 36, o.y - 36, 72, 86) * 3;
+      for (const d of dots) cost += hit(d.x - 6, d.y - 6, 12, 12) * 6;
+      for (const l of labels) cost += hit(l.x, l.y, l.w, l.h) * 3;
+      if (cost < best.cost) best = { left: cx - half, top: cy - half, flip: cx >= x, cost };
+    }
+  }
+  return best;
+}
+
+function MapNode({ node, x, y, current, fresh, onPress }: { node: Node; x: number; y: number; current: boolean; fresh?: boolean; onPress: () => void }) {
   const pulse = useSharedValue(1);
   const hot = current || (node.kind === 'chest' && node.ready);
   useEffect(() => {
-    pulse.value = hot ? withRepeat(withSequence(withTiming(1.1, { duration: 650 }), withTiming(1, { duration: 650 })), -1) : withTiming(1);
+    // mekano "disanje": sinusno gore-dolje, bez trzaja na okretu
+    pulse.value = hot
+      ? withRepeat(
+          withSequence(
+            withTiming(1.06, { duration: 1300, easing: Easing.inOut(Easing.sin) }),
+            withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.sin) }),
+          ),
+          -1,
+        )
+      : withTiming(1, { duration: 300 });
   }, [hot, pulse]);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
-  const size = node.kind === 'level' && node.level.type === 'sef' ? 84 : 62;
+  const size = node.kind === 'level' && node.level.type === 'sef' ? BOSS_SIZE : 62;
   const locked = !node.unlocked;
 
   let inner: React.ReactNode;
@@ -368,11 +604,6 @@ function MapNode({ node, x, y, current, onPress }: { node: Node; x: number; y: n
 
   return (
     <View style={{ position: 'absolute', left: x - size / 2, top: y - size / 2, width: size, alignItems: 'center' }}>
-      {current && node.kind === 'level' && (
-        <View style={[styles.vaskeHere, x > 200 ? { right: size * 0.7 } : { left: size * 0.7 }]} pointerEvents="none">
-          <Lik who="vaske" pose="vaske-pokazuje" size={92} style={x > 200 ? { transform: [{ scaleX: -1 }] } : undefined} />
-        </View>
-      )}
       <Pressable onPress={onPress} disabled={locked && node.kind === 'level'} hitSlop={8}>
         <Animated.View
           style={[
@@ -392,13 +623,60 @@ function MapNode({ node, x, y, current, onPress }: { node: Node; x: number; y: n
         </Animated.View>
       </Pressable>
       {node.kind === 'level' && node.done && node.level.type !== 'upoznaj' && (
-        <Text style={styles.stars}>
-          {'★'.repeat(node.stars)}
-          <Text style={styles.starsOff}>{'★'.repeat(3 - node.stars)}</Text>
-        </Text>
+        <View style={styles.stars}>
+          {[0, 1, 2].map((i) => (
+            <MapStar key={i} on={i < node.stars} index={i} fresh={!!fresh} />
+          ))}
+        </View>
       )}
-      {node.kind === 'level' && node.done && node.level.type === 'upoznaj' && <Ionicons name="checkmark" size={15} color="#fff" style={styles.check} />}
+      {node.kind === 'level' && node.done && node.level.type === 'upoznaj' && <DoneSeal fresh={!!fresh} />}
     </View>
+  );
+}
+
+// Zvjezdica ispod pređenog nivoa (nacrtana, ne slovo). Kad je nivo upravo pređen, zvjezdice
+// jedna za drugom uskoče i zavrte se.
+function MapStar({ on, index, fresh }: { on: boolean; index: number; fresh: boolean }) {
+  const v = useSharedValue(fresh ? 0 : 1);
+  useEffect(() => {
+    if (fresh) v.value = withDelay(500 + index * 260, withSpring(1, { damping: 7, stiffness: 160 }));
+  }, [fresh, index, v]);
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.min(1, v.value * 2),
+    transform: [{ scale: v.value * (index === 1 ? 1.15 : 1) }, { rotate: `${(1 - v.value) * -180}deg` }],
+  }));
+  return (
+    <Animated.View style={[index === 1 && styles.starMid, style]}>
+      {on ? (
+        <Image source={ICON_EXTRA.zvijezda} style={styles.starImg} />
+      ) : (
+        <View style={styles.starImg}>
+          <Ionicons name="star" size={17} style={styles.starOff} />
+        </View>
+      )}
+    </Animated.View>
+  );
+}
+
+// Pečat "pređeno" za nivoe bez zvjezdica: okrugla daščica sa krem kvačicom. Pri završetku utisne se
+// odozgo (veliko → normalno) uz malo poskakivanje.
+function DoneSeal({ fresh }: { fresh: boolean }) {
+  const v = useSharedValue(fresh ? 0 : 1);
+  useEffect(() => {
+    if (fresh) v.value = withDelay(500, withSpring(1, { damping: 8, stiffness: 150 }));
+  }, [fresh, v]);
+  const style = useAnimatedStyle(() => ({
+    opacity: Math.min(1, v.value * 2),
+    transform: [{ scale: 2.2 - v.value * 1.2 }, { rotate: `${(1 - v.value) * 30}deg` }],
+  }));
+  return (
+    <Animated.View style={[styles.seal, style]}>
+      <Plank radius={14}>
+        <View style={styles.sealInner}>
+          <Ionicons name="checkmark" size={18} style={plankText} />
+        </View>
+      </Plank>
+    </Animated.View>
   );
 }
 
@@ -418,6 +696,8 @@ function LevelSheet({
   goldenThree: number;
 }) {
   let body: React.ReactNode;
+  // ko govori iznad kartice (lijevo, sa balonom); samo za nivoe koji imaju uvodnu rečenicu
+  const intro = node.kind === 'chest' ? undefined : LEVEL_INTRO[node.level.id];
   if (node.kind === 'chest') {
     const e = node.ep;
     body = (
@@ -426,7 +706,7 @@ function LevelSheet({
         <Text style={styles.sheetTitle}>{e ? 'Kraj epizode: srebrna škrinja' : 'Zlatna škrinja'}</Text>
         <Text style={styles.sheetSub}>
           {withIcons(e
-            ? `Nova karta: ${CARDS[e.rewardAnimal].ime.bs}${e.habitatGift ? ` · Katin poklon ${e.habitatGift} 🐚` : ''}${e.pipHints ? ` · ${e.pipHints} Pipova savjeta` : ''}`
+            ? `Nova karta: ${CARDS[e.rewardAnimal].ime.bs}${e.habitatGift ? ` · Katin poklon ${e.habitatGift} 🐚` : ''}${e.pipHints ? ` · ${e.pipHints} Perina savjeta` : ''}`
             : '3 karte (1 sigurno nova) · 100-150 🐚 · 5 ⚪')}
         </Text>
         {node.ready ? (
@@ -438,7 +718,6 @@ function LevelSheet({
     );
   } else {
     const l = node.level;
-    const intro = LEVEL_INTRO[l.id];
     body = (
       <>
         <Text style={styles.sheetTitle}>{l.type === 'sef' ? levelTitle(l) : `${l.id} · ${levelTitle(l)}`}</Text>
@@ -448,15 +727,6 @@ function LevelSheet({
             : `${'★'.repeat(node.stars)}${'☆'.repeat(3 - node.stars)} · ${l.fish} 🐟${l.type === 'sef' && bossPhase ? ` · nastavljaš od faze ${bossPhase}` : ''}`)}
         </Text>
         {l.type === 'sef' && <Text style={styles.sheetIntro}>3 faze: duel · brza runda · finalni duel</Text>}
-        {intro && (
-          <Surface texture="parchmentCardFlat" style={styles.sheetLine}>
-            <Lik who={intro.who} size={54} />
-            <Text style={styles.sheetIntro}>
-              <Text style={{ fontFamily: fonts.bodyBlack }}>{SPEAKER[intro.who].name}: </Text>
-              {intro.text}
-            </Text>
-          </Surface>
-        )}
         {STARRED_LEVELS.includes(l.id) && node.done && node.stars < 3 && (
           <Text style={styles.sheetNote}>Za Zlatnu stranicu treba ★★★ ({goldenThree}/{STARRED_LEVELS.length} nivoa).</Text>
         )}
@@ -468,13 +738,16 @@ function LevelSheet({
     <Pressable style={styles.backdrop} onPress={onClose}>
       <Pressable onPress={() => {}}>
         <View style={styles.sheetWrap}>
+          {intro && (
+            <View style={styles.sheetSpeaker}>
+              <SpeakerBubble line={intro} size={140} lift={0.75} />
+            </View>
+          )}
           <Plank radius={22}>
             <View style={{ padding: PLANK.inset }}>
               <Surface texture="parchmentGlow" style={styles.sheet}>
                 {body}
-                <Pressable onPress={onClose} hitSlop={10}>
-                  <Text style={styles.close}>Zatvori</Text>
-                </Pressable>
+                <PlankButton label="Zatvori" fill="parchment" labelColor={colors.plaque} onPress={onClose} small />
               </Surface>
             </View>
           </Plank>
@@ -484,52 +757,70 @@ function LevelSheet({
   );
 }
 
-function Gate({ levels, xp, habitat }: { levels: Record<string, number>; xp: number; habitat: string[] }) {
+// Kapija za Mediteran: tri uslova kao ikone (šef, nivo igrača, stanište) sa kvačicom ili brojem.
+function Gate({ levels, xp, habitat, onPress }: { levels: Record<string, number>; xp: number; habitat: string[]; onPress: () => void }) {
   const lvl = levelFromXp(xp).level;
-  const bossDone = BOSS.id in levels;
   const phasesDone = HABITAT_PHASES.slice(0, 3).filter((p) => phaseComplete(p, habitat)).length;
   const checks = [
-    { ok: bossDone, label: 'Šef pobijeđen' },
-    { ok: lvl >= GATE_LEVEL, label: `Nivo igrača ${GATE_LEVEL} (sada ${lvl})` },
-    { ok: phasesDone >= 3, label: `Stanište faze 1-3 (${phasesDone}/3)` },
+    { key: 'sef', ok: BOSS.id in levels, icon: ICON.trofej, val: '' },
+    { key: 'nivo', ok: lvl >= GATE_LEVEL, icon: MEDALJA, val: `${lvl}/${GATE_LEVEL}` },
+    { key: 'staniste', ok: phasesDone >= 3, icon: ICON.staniste, val: `${phasesDone}/3` },
   ];
-  const missing = checks.filter((c) => !c.ok).length;
-  const line = missing === 0 ? GATE_LINES.ready : missing > 1 ? GATE_LINES.many : !checks[1].ok ? GATE_LINES.level : !checks[2].ok ? 'Stanište još nije gotovo. Pogledaj šta kome treba!' : 'Još samo šef!';
+  const open = checks.every((c) => c.ok);
   return (
-    <PlankCard innerStyle={styles.card}>
-      <Text style={styles.cardTitle}>Kapija za Mediteran</Text>
-      {checks.map((c) => (
-        <View key={c.label} style={styles.cardRow}>
-          <Ionicons name={c.ok ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={c.ok ? colors.leafDark : 'rgba(74,42,16,0.55)'} />
-          <Text style={styles.cardItem}>{c.label}</Text>
+    <Pressable style={styles.tileWrap} onPress={onPress} accessibilityLabel="Kapija za Mediteran">
+      <Surface texture="parchmentGlow" style={styles.tile}>
+        <View style={styles.cardRow}>
+          {!open && <Image source={ICON.lokot} style={styles.cardIcon} />}
+          <Text style={styles.tileTitle}>Mediteran</Text>
         </View>
-      ))}
-      <Text style={styles.cardLine}>{line}</Text>
-      {!checks[1].ok && (
-        <Text style={styles.cardSoon}>
-          {withIcons(`Još ${xpToLevel(xp, GATE_LEVEL)} ⭐ do nivoa ${GATE_LEVEL}. ⭐ daju Igraonica, nivoi ponovljeni za 3★ i karte koje postanu poznate i savladane.`)}
-        </Text>
-      )}
-      {missing === 0 && <Text style={styles.cardSoon}>Mediteran stiže uskoro — ovo je test verzija Balkana.</Text>}
-    </PlankCard>
+        <View style={styles.tileRow}>
+          {checks.map((c) => (
+            <View key={c.key} style={styles.chip}>
+              <Image source={c.icon} style={[styles.chipIcon, !c.ok && styles.chipOff]} />
+              {c.ok ? (
+                <Ionicons name="checkmark-circle" size={18} color={colors.leafDark} style={styles.chipCheck} />
+              ) : c.val ? (
+                <Text style={styles.chipVal}>{c.val}</Text>
+              ) : null}
+            </View>
+          ))}
+        </View>
+      </Surface>
+    </Pressable>
   );
 }
 
-function GoldenPage({ levels, claimed, onClaim }: { levels: Record<string, number>; claimed: boolean; onClaim: () => void }) {
+// Zlatna stranica: tri zvjezdice i x/14, ispod dugme sa nagradom (biseri) koje radi tek kad je sve ★★★.
+function GoldenPage({ levels, claimed, onPress, onClaim }: { levels: Record<string, number>; claimed: boolean; onPress: () => void; onClaim: () => void }) {
   const three = STARRED_LEVELS.filter((id) => levels[id] === 3).length;
   const ready = three === STARRED_LEVELS.length && !claimed;
   return (
-    <PlankCard innerStyle={styles.card}>
-      <Text style={styles.cardTitle}>Zlatna stranica Balkana</Text>
-      <View style={styles.cardRow}>
-        {claimed && <Ionicons name="checkmark-circle" size={18} color={colors.leafDark} />}
-        <Text style={styles.cardItem}>
-          {claimed ? 'Osvojena!' : `★★★ na ${three}/${STARRED_LEVELS.length} nivoa`} · nagrada {GOLDEN_PAGE_PEARLS}
-        </Text>
-        <Image source={ICON.biser} style={styles.cardIcon} />
-      </View>
-      {ready && <PlankButton label="UZMI ZLATNU STRANICU" onPress={onClaim} shine small />}
-    </PlankCard>
+    <Pressable style={styles.tileWrap} onPress={onPress} accessibilityLabel="Zlatna stranica">
+      <Surface texture="parchmentGlow" style={styles.tile}>
+        <Text style={styles.tileTitle}>Zlatna stranica</Text>
+        <View style={styles.tileRow}>
+          <View style={styles.goldStars}>
+            {[0, 1, 2].map((i) => (
+              <Image key={i} source={ICON_EXTRA.zvijezda} style={[styles.goldStar, i === 1 && styles.goldStarMid]} />
+            ))}
+          </View>
+          <Text style={styles.goldVal}>{`${three}/${STARRED_LEVELS.length}`}</Text>
+        </View>
+        {claimed ? (
+          <Ionicons name="checkmark-circle" size={26} color={colors.leafDark} />
+        ) : (
+          <PlankButton
+            small
+            shine={ready}
+            disabled={!ready}
+            onPress={onClaim}
+            icon={<Image source={ICON.biser} style={styles.goldPearl} />}
+            label={String(GOLDEN_PAGE_PEARLS)}
+          />
+        )}
+      </Surface>
+    </Pressable>
   );
 }
 
@@ -539,37 +830,40 @@ const SEAM = 30; // koliko puna magla ide ispod granice slika
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  plaque: { marginHorizontal: 14, marginTop: 4 },
-  plaqueInner: { paddingHorizontal: 12, paddingVertical: 8, gap: 5 },
-  plaqueTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.plaque },
-  plaqueHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  plaque: { marginHorizontal: 14, marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  progress: { flex: 1, height: 40, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, paddingRight: 16 },
   storyBtn: { fontFamily: fonts.bodyBlack, fontSize: 12, paddingHorizontal: 9, paddingVertical: 3, ...plankText },
-  plaqueSub: { fontFamily: fonts.bodyBlack, fontSize: 12, color: '#7A5A3A' },
-  plaqueRow: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' },
   track: { flex: 1, height: 12, backgroundColor: '#E2D3B8', borderRadius: radii.pill, overflow: 'hidden', borderWidth: 1.5, borderColor: '#C9B08A' },
   fill: { height: '100%', backgroundColor: colors.leaf },
   plaqueNum: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.plaque },
-  plaqueGold: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
-  message: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.coralDark, textAlign: 'center', marginTop: 6, paddingHorizontal: 16 },
-  extras: { position: 'absolute', top: 0, left: 0, padding: 12, gap: 10 },
-  card: { padding: 12, gap: 6 },
-  cardTitle: { fontFamily: fonts.displayBold, fontSize: 18, color: PLANK.edge },
+  toastWrap: { marginTop: 8, marginHorizontal: 12 },
+  toast: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingHorizontal: 10 },
+  toastText: { flex: 1, fontFamily: fonts.bodyBlack, fontSize: 13.5, lineHeight: 18, color: colors.plaque },
+  extras: { position: 'absolute', top: 0, left: 0, padding: 12 },
+  extrasInner: { gap: 10 },
+  tiles: { flexDirection: 'row', gap: 10 },
+  tileWrap: { flex: 1 },
+  tile: { flexGrow: 1, borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', paddingVertical: 10, paddingHorizontal: 8, gap: 8, alignItems: 'center' },
+  tileTitle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.plaque },
+  tileRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  chip: { alignItems: 'center', width: 46 },
+  chipIcon: { width: 34, height: 34, resizeMode: 'contain' },
+  chipOff: { opacity: 0.55 },
+  chipCheck: { position: 'absolute', right: 0, top: 20 },
+  chipVal: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.plaque },
+  goldVal: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.plaque },
+  goldStars: { flexDirection: 'row', alignItems: 'flex-end' },
+  goldStar: { width: 24, height: 24, resizeMode: 'contain' },
+  goldStarMid: { width: 28, height: 28, marginBottom: 3 },
+  goldPearl: { width: 20, height: 20, resizeMode: 'contain' },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   cardIcon: { width: 18, height: 18, resizeMode: 'contain' },
-  cardItem: { fontFamily: fonts.bodyBlack, fontSize: 14, color: '#5A3A1A', flexShrink: 1 },
-  cardLine: { fontFamily: fonts.body, fontSize: 14, color: '#5A3A1A', marginTop: 2 },
-  cardSoon: { fontFamily: fonts.bodyBlack, fontSize: 12, color: '#7A5A3A' },
-  fogIcon: { width: 20, height: 20, resizeMode: 'contain' },
+  fogIcon: { width: 30, height: 30, resizeMode: 'contain' },
   fogSolid: { backgroundColor: FOG },
   fogTextWrap: { position: 'absolute', left: 0, alignItems: 'center', paddingHorizontal: 30 },
   header: { position: 'absolute', top: 0, left: 0, right: 0, width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 6 },
-  fogPill: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
-  fogText: { fontFamily: fonts.displayBold, fontSize: 15, color: colors.plaque, textAlign: 'center' },
-  segLabel: {
-    position: 'absolute', left: 10, top: 14, backgroundColor: 'rgba(255,248,236,0.92)', borderRadius: radii.pill, borderWidth: 2,
-    borderColor: colors.wood, paddingHorizontal: 10, paddingVertical: 3,
-  },
-  segLabelText: { fontFamily: fonts.displayBold, fontSize: 13, color: colors.plaque },
+  fogPill: { height: 50, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 26 },
+  segLabel: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   dot: { position: 'absolute', width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFF8EC', borderWidth: 1.5, borderColor: 'rgba(90,60,20,0.5)' },
   dotOff: { backgroundColor: 'rgba(200,205,210,0.8)', borderColor: 'rgba(90,90,90,0.3)' },
   node: {
@@ -581,17 +875,20 @@ const styles = StyleSheet.create({
   nodeLocked: { opacity: 0.8 },
   nodeChest: {},
   nodeParchment: { position: 'absolute', top: 4, left: 4, right: 4, bottom: 4, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)' },
-  stars: { marginTop: -8, fontSize: 17, color: colors.gold, textShadowColor: '#7A4E00', textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 },
-  starsOff: { color: 'rgba(255,255,255,0.6)' },
-  check: { marginTop: -8, backgroundColor: colors.leaf, borderRadius: 10, paddingHorizontal: 6, overflow: 'hidden' },
-  vaskeHere: { position: 'absolute', bottom: -18 },
-  backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
+  stars: { marginTop: -10, flexDirection: 'row', alignItems: 'flex-end' },
+  starMid: { marginBottom: 3 },
+  starImg: { width: 20, height: 20, resizeMode: 'contain' },
+  starOff: { ...plankText, color: 'rgba(255,243,220,0.75)', textAlign: 'center', lineHeight: 20 },
+  seal: { marginTop: -12 },
+  sealInner: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
+  vaskeHere: { position: 'absolute' },
+  backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(12,6,0,0.85)', justifyContent: 'flex-end' },
   sheetWrap: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 8, paddingBottom: 12 },
   sheet: { borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', padding: 18, paddingBottom: 20, gap: 10 },
   sheetIcon: { width: 70, height: 70, alignSelf: 'center', resizeMode: 'contain' },
   sheetTitle: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.plaque, textAlign: 'center' },
   sheetSub: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.sunDark, textAlign: 'center' },
-  sheetLine: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radii.md, padding: 8, borderWidth: 2, borderColor: colors.wood },
+  sheetSpeaker: { flexDirection: 'row', minHeight: 140, marginBottom: -4, paddingRight: 24 },
   sheetIntro: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.ink },
   sheetNote: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.inkSoft, textAlign: 'center' },
   close: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.inkSoft, textAlign: 'center' },

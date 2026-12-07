@@ -1,7 +1,9 @@
 // Logo igre: slika "Animiq" sa praznom drvenom trakom, a podnaslov je tekst preko trake,
 // pa prati izabrano pismo (latinica/ćirilica). "Animiq" je ime i ostaje latinicom.
 // Traka je izvijena u luk, pa se i podnaslov slaže po luku: slova se prvo izmjere (nevidljivo),
-// a onda se svako postavi na kružnicu i nagne koliko i traka na tom mjestu.
+// a onda se svako postavi na sredinu trake i nagne koliko i traka na tom mjestu.
+// Traka nije kružnica (krajevi se savijaju jače), pa je njena sredina izmjerena iz slike
+// logo-prazan.webp i opisana krivom: y/visina = Y0 + K2·u² + K4·u⁴, gdje je u = (x − pola širine) / širina.
 
 import React, { useState } from 'react';
 import { View, Image, Text as RNText, StyleSheet } from 'react-native';
@@ -11,14 +13,38 @@ import { useSettings } from '../state/settings';
 import { inPismo } from '../engine/pismo';
 
 const RATIO = 359 / 720;
-const RIBBON_Y = 0.75; // sredina trake (udio visine slike)
-const ARC_R = 1.05; // poluprečnik luka trake (udio širine logoa)
+const Y0 = 0.7312; // sredina trake u sredini logoa (udio visine)
+const K2 = 0.5033;
+const K4 = 1.6161;
+const MAX_TEXT = 0.6; // najviše ovoliko širine logoa smije zauzeti podnaslov (ostatak su krajevi trake)
+
+const ribbonY = (u: number) => Y0 + K2 * u * u + K4 * u ** 4;
+const ribbonSlope = (u: number) => RATIO * (2 * K2 * u + 4 * K4 * u ** 3); // dy/dx u pikselima
+
+// u (od sredine) za zadatu dužinu po luku s (u pikselima, od sredine), za logo širine width
+function uAtArc(s: number, width: number) {
+  const dir = Math.sign(s);
+  let left = Math.abs(s);
+  let u = 0;
+  const du = 0.002;
+  while (left > 0 && u < 0.5) {
+    const step = width * du * Math.sqrt(1 + ribbonSlope(u) ** 2);
+    if (step >= left) {
+      u += (du * left) / step;
+      left = 0;
+    } else {
+      u += du;
+      left -= step;
+    }
+  }
+  return dir * u;
+}
 const SUBTITLE = 'Vasketove avanture';
 
 export function Logo({ width }: { width: number }) {
   const pismo = useSettings((s) => s.pismo);
   const height = width * RATIO;
-  const size = Math.round(width * 0.058);
+  const size = Math.round(width * 0.066);
   const chars = [...inPismo(SUBTITLE, pismo)];
   const font = pismo === 'cyr' ? 'Nunito_800ExtraBold' : fonts.displayBold; // Fredoka nema ćirilicu
   const key = `${pismo}-${size}`;
@@ -27,21 +53,27 @@ export function Logo({ width }: { width: number }) {
   const ready = widths.length === chars.length && widths.every((w) => w > 0);
 
   const textStyle = [styles.text, { fontFamily: font, fontSize: size, lineHeight: size * 1.3 }];
-  const cy = height * RIBBON_Y;
-  const R = width * ARC_R;
+  const cy = height * Y0;
 
   let arc: React.ReactNode = null;
   if (ready) {
-    const total = widths.reduce((a, b) => a + b, 0);
+    // duži natpis (ćirilica, drugi jezik) se smanji da ostane na ravnom dijelu trake
+    const raw = widths.reduce((a, b) => a + b, 0);
+    const k = Math.min(1, (width * MAX_TEXT) / raw);
+    const fs = size * k;
+    const ws = widths.map((w) => w * k);
+    const total = raw * k;
+    const placed = [styles.text, { fontFamily: font, fontSize: fs, lineHeight: fs * 1.3 }];
     let s = -total / 2;
     arc = chars.map((ch, i) => {
-      const mid = s + widths[i] / 2;
-      s += widths[i];
-      const phi = mid / R;
-      const x = width / 2 + R * Math.sin(phi) - widths[i] / 2;
-      const y = cy + R * (1 - Math.cos(phi)) - size * 0.65;
+      const mid = s + ws[i] / 2;
+      s += ws[i];
+      const u = uAtArc(mid, width);
+      const x = width / 2 + u * width - ws[i] / 2;
+      const y = height * ribbonY(u) - fs * 0.65;
+      const phi = Math.atan(ribbonSlope(u));
       return (
-        <RNText key={i} style={[textStyle, styles.abs, { left: x, top: y, width: widths[i], transform: [{ rotate: `${phi}rad` }] }]}>
+        <RNText key={i} style={[placed, styles.abs, { left: x, top: y, width: ws[i], transform: [{ rotate: `${phi}rad` }] }]}>
           {ch}
         </RNText>
       );

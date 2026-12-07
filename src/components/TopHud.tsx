@@ -5,9 +5,10 @@ import { View, StyleSheet, Pressable, Image } from 'react-native';
 import { Text } from './AppText';
 import { ICON } from './ui';
 import { Surface } from './Surface';
+import { BadgeFrame } from './Badge';
 import { Plank, plankText, PLANK } from './Plank';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { colors, fonts, radii } from '../theme';
+import { colors, fonts } from '../theme';
 import { useGame } from '../state/game';
 import { FISH_MAX, levelFromXp, msToNextFish } from '../engine/economy';
 import { Ionicons } from '@expo/vector-icons';
@@ -83,7 +84,7 @@ export function TopHud({ onBack, onSettings, onProfile }: { onBack?: () => void;
         </Plank>
       </Pressable>
       <Pressable {...hold('ribice')} accessibilityLabel="Ribice" style={styles.pillHit}>
-        <Surface texture="parchmentGlow" style={styles.pill}>
+        <BadgeFrame style={styles.pill}>
           <Image source={ICON.ribica} style={styles.icon} />
           <View>
             <Text style={styles.value}>
@@ -91,19 +92,19 @@ export function TopHud({ onBack, onSettings, onProfile }: { onBack?: () => void;
             </Text>
             {ms > 0 && <Text style={styles.timer}>{mm}:{String(ss).padStart(2, '0')}</Text>}
           </View>
-        </Surface>
+        </BadgeFrame>
       </Pressable>
       <Pressable {...hold('skoljke')} accessibilityLabel="Školjke" style={styles.pillHit}>
-        <Surface texture="parchmentGlow" style={styles.pill}>
+        <BadgeFrame style={styles.pill}>
           <Image source={ICON.skoljka} style={styles.icon} />
           <Text style={styles.value}>{shells}</Text>
-        </Surface>
+        </BadgeFrame>
       </Pressable>
       <Pressable {...hold('biseri')} accessibilityLabel="Biseri" style={styles.pillHit}>
-        <Surface texture="parchmentGlow" style={styles.pill}>
+        <BadgeFrame style={styles.pill}>
           <Image source={ICON.biser} style={styles.icon} />
           <Text style={styles.value}>{pearls}</Text>
-        </Surface>
+        </BadgeFrame>
       </Pressable>
       {onSettings ? (
         <Pressable onPress={onSettings} accessibilityLabel="Podešavanja" style={styles.gearHit}>
@@ -140,10 +141,8 @@ const styles = StyleSheet.create({
   infoText: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.ink },
   backText: { fontSize: 34, lineHeight: 36, marginTop: -4, color: '#FFF3DC', fontFamily: fonts.displayBold, textShadowColor: 'rgba(40,18,0,0.9)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 },
   levelNum: { fontFamily: fonts.displayBold, fontSize: 19, ...plankText },
-  pill: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 44,
-    borderRadius: radii.pill, borderWidth: 2.5, borderColor: colors.wood, paddingHorizontal: 6,
-  },
+  // pilula-bedž (assets/ui/bedz), ista kao vrijednosti u duelu
+  pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 44, paddingHorizontal: 9 },
   gearHit: { marginLeft: 2 },
   gear: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   // ista krem boja i tamni obrub kao natpis na tabli BALKAN

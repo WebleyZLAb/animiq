@@ -2,15 +2,15 @@
 // svaki postavljeni element pokaže činjenicu; životinja se useli kad su sve njene potrebe tu.
 
 import { BgSafeArea } from '../components/BgSafeArea';
-import { PlankCard, plankText } from '../components/Plank';
+import { Plank, PlankCard, PlankTag, PLANK, plankText } from '../components/Plank';
 import React, { useState } from 'react';
 import { View, StyleSheet, Pressable, ScrollView, Image } from 'react-native';
 import { Text } from '../components/AppText';
-import { ICON as UI_ICON, HABITAT_ICON, ICON_EXTRA } from '../components/ui';
+import { ICON as UI_ICON, HABITAT_ICON, ICON_EXTRA, MAP_BG } from '../components/ui';
 import { colors, fonts, radii } from '../theme';
 import { TopHud } from '../components/TopHud';
 import { useGame } from '../state/game';
-import { CARDS, EMOJI, HABITAT_PHASES, habitatPhaseOpen } from '../game/display';
+import { CARDS, HABITAT_PHASES, habitatPhaseOpen } from '../game/display';
 import { SPEAKER, type Speaker } from '../game/script';
 import { elementFact, needsFromData, phaseAnimals, phaseComplete, residents, type HabitatPhase } from '../engine/habitat';
 import animals from '../data/animals.json';
@@ -80,7 +80,7 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
         <View style={styles.lockedWrap}>
           <PlankCard innerStyle={styles.locked}>
             <Image source={UI_ICON.lokot} style={styles.lockImg} />
-            <Text style={styles.title}>Stanište · {PHASE.naziv.bs}</Text>
+            <Text style={styles.lockTitle}>Stanište · {PHASE.naziv.bs}</Text>
             <Text style={styles.hint}>
               Ova faza se otvara kad završiš Epizodu {PHASE.faza} i otvoriš njenu škrinju. {SPEAKER[HOST[tab]].name} te čeka!
             </Text>
@@ -97,31 +97,41 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={styles.title}>{PHASE.naziv.bs}</Text>
 
-        {/* scena: rijeka sa postavljenim elementima i stanarima */}
-        <View style={styles.scene}>
-          <View style={styles.bankRow}>
-            {PHASE.elementi.map((e) => (
-              <View key={e.id} style={[styles.slot, placed.includes(e.id) ? styles.slotOn : styles.slotOff]}>
-                <Image source={HABITAT_ICON[e.id] ?? ICON_EXTRA.klica} style={[styles.slotIcon, !placed.includes(e.id) && { opacity: 0.25 }]} />
+        {/* scena: daska, a u njoj krajolik epizode sa postavljenim elementima i stanarima */}
+        <Plank radius={20}>
+          <View style={styles.scenePad}>
+            <View style={styles.scene}>
+              <Image source={MAP_BG[tab]} style={styles.sceneBg} blurRadius={3} />
+              <View style={styles.sceneShade} />
+              <View style={styles.bankRow}>
+                {PHASE.elementi.map((e) => (
+                  <View key={e.id} style={[styles.slot, placed.includes(e.id) ? styles.slotOn : styles.slotOff]}>
+                    <Image source={HABITAT_ICON[e.id] ?? ICON_EXTRA.klica} style={[styles.slotIcon, !placed.includes(e.id) && { opacity: 0.35 }]} />
+                  </View>
+                ))}
               </View>
-            ))}
+              <View style={styles.residents}>
+                {living.length ? (
+                  living.map((a) => <Portret key={a} id={a} size={54} radius={27} style={styles.resident} />)
+                ) : (
+                  <Text style={styles.empty}>Još niko ne živi ovdje</Text>
+                )}
+              </View>
+            </View>
           </View>
-          <View style={styles.water}>
-            <Text style={styles.residents}>{living.length ? living.map((a) => EMOJI[a]).join('  ') : '〰️ 〰️ 〰️'}</Text>
-          </View>
-          <Text style={styles.sceneSub}>
-            {done ? `${PHASE.naziv.bs} — gotovo!` : `${placedHere}/${PHASE.elementi.length} postavljeno`}
-          </Text>
+        </Plank>
+        <View style={styles.sceneTag}>
+          <PlankTag>{done ? `${PHASE.naziv.bs} — gotovo!` : `${placedHere}/${PHASE.elementi.length} postavljeno`}</PlankTag>
         </View>
 
         {said && (
           <Pressable onPress={() => setSaid(null)}>
-            <Surface texture="parchmentFlat" style={styles.say}>
+            <PlankCard innerStyle={styles.say}>
               <Text style={styles.sayWho}>
                 {SPEAKER[said.who].name}
               </Text>
               <Text style={styles.sayText}>{said.text}</Text>
-            </Surface>
+            </PlankCard>
           </Pressable>
         )}
 
@@ -132,7 +142,7 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
             const has = owned.includes(a);
             const lives = living.includes(a);
             return (
-              <PlankCard key={a} style={styles.needWrap} edge={lives ? colors.leafDark : undefined} innerStyle={styles.need}>
+              <PlankCard key={a} style={styles.needWrap} innerStyle={styles.need}>
                 <Portret id={a} size={44} silhouette={!has} />
                 <Text style={styles.needName}>{has ? CARDS[a].ime.bs : '???'}</Text>
                 {NEEDS[a].map((el) => (
@@ -154,13 +164,13 @@ export function HabitatScreen({ onBack }: { onBack: () => void }) {
           const canPay = shells >= e.cijena;
           return (
             <Pressable key={e.id} disabled={isPlaced || !canPay} onPress={() => onBuy(e.id)}>
-              <Surface texture="parchmentFlat" style={[styles.item, isPlaced && styles.itemPlaced, !isPlaced && !canPay && styles.itemPoor]}>
+              <PlankCard style={!isPlaced && !canPay && styles.itemPoor} innerStyle={styles.item}>
                 <Image source={HABITAT_ICON[e.id] ?? ICON_EXTRA.klica} style={styles.itemIcon} />
                 <Text style={styles.itemName}>{e.bs}</Text>
                 <Text style={[styles.itemPrice, isPlaced && { color: colors.leafDark }]}>
                   {isPlaced ? 'Postavljeno' : withIcons(`${e.cijena} 🐚`, 14)}
                 </Text>
-              </Surface>
+              </PlankCard>
             </Pressable>
           );
         })}
@@ -181,22 +191,27 @@ const styles = StyleSheet.create({
   tabTextOn: { color: colors.paper },
   tabLock: { width: 12, height: 12, resizeMode: 'contain' },
   body: { padding: 14, gap: 10, paddingBottom: 30 },
-  title: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, textAlign: 'center' },
+  title: { fontFamily: fonts.displayBold, fontSize: 22, textAlign: 'center', ...plankText },
+  lockTitle: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.ink, textAlign: 'center' },
   lockedWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
   locked: { alignItems: 'center', padding: 28, gap: 12 },
   lockImg: { width: 64, height: 64, resizeMode: 'contain' },
   lockIcon: { fontSize: 56 },
   hint: { fontFamily: fonts.body, fontSize: 14, color: colors.inkSoft, textAlign: 'center', lineHeight: 20 },
-  scene: { backgroundColor: '#A8D97A', borderRadius: radii.lg, borderWidth: 3, borderColor: '#7DB656', overflow: 'hidden' },
+  scenePad: { padding: PLANK.inset },
+  scene: { borderRadius: 14, overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', minHeight: 170, justifyContent: 'space-between' },
+  sceneBg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', resizeMode: 'cover' },
+  sceneShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(40,20,0,0.12)' },
   bankRow: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 12 },
-  slot: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
-  slotOn: { backgroundColor: 'rgba(255,255,255,0.55)' },
-  slotOff: { borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(14,42,36,0.3)' },
+  slot: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  slotOn: { backgroundColor: '#F3E2BF', borderWidth: 2.5, borderColor: PLANK.edge },
+  slotOff: { backgroundColor: 'rgba(243,226,191,0.45)', borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(74,42,16,0.6)' },
   slotIcon: { width: 36, height: 36, resizeMode: 'contain' },
-  water: { backgroundColor: '#5BB8E8', paddingVertical: 18, alignItems: 'center' },
-  residents: { fontSize: 34 },
-  sceneSub: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.ink, textAlign: 'center', paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.5)' },
-  say: { borderRadius: radii.md, borderWidth: 3, borderColor: colors.sun, padding: 12, gap: 4 },
+  residents: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingBottom: 14, minHeight: 70, alignItems: 'center' },
+  resident: { borderWidth: 3, borderColor: PLANK.edge },
+  empty: { fontFamily: fonts.display, fontSize: 15, ...plankText },
+  sceneTag: { alignItems: 'center', marginTop: -22 },
+  say: { padding: 12, gap: 4 },
   sayWho: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark },
   sayText: { fontFamily: fonts.body, fontSize: 14.5, color: colors.ink, lineHeight: 20 },
   section: { fontFamily: fonts.display, fontSize: 17, ...plankText, marginTop: 6 },
@@ -207,9 +222,8 @@ const styles = StyleSheet.create({
   needName: { fontFamily: fonts.display, fontSize: 14, color: colors.ink },
   needItem: { fontFamily: fonts.body, fontSize: 11, color: colors.inkSoft, textAlign: 'center' },
   needLivesText: { fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.leafDark },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radii.md, borderWidth: 3, borderColor: colors.sun, padding: 12 },
-  itemPlaced: { borderColor: colors.leafDark },
-  itemPoor: { borderColor: colors.wood, opacity: 0.6 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10 },
+  itemPoor: { opacity: 0.6 },
   itemIcon: { width: 40, height: 40, resizeMode: 'contain' },
   itemName: { flex: 1, fontFamily: fonts.display, fontSize: 16, color: colors.ink },
   itemPrice: { fontFamily: fonts.bodyBlack, fontSize: 15, color: colors.sunDark },

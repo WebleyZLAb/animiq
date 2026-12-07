@@ -7,7 +7,7 @@ export const SPEAKER: Record<Speaker, { name: string; emoji: string }> = {
   riki: { name: 'Riki', emoji: '🦝' },
   sofija: { name: 'Sova Sofija', emoji: '🦉' },
   kata: { name: 'Kornjača Kata', emoji: '🐢' },
-  pip: { name: 'Pip Puh', emoji: '😴' },
+  pip: { name: 'Pero Puh', emoji: '😴' },
   misko: { name: 'Medvjed Miško', emoji: '🐻' },
 };
 
@@ -15,15 +15,15 @@ export type Line = { who: Speaker; text: string };
 
 export const COMIC: Record<string, Line[]> = {
   'balkan-1': [
-    { who: 'vaske', text: 'Šta se desilo sa rijekom?!' },
-    { who: 'kata', text: 'Polako, mladi... Riki je noćas čeprkao po dnu. Tražio je stranice i sve zamutio.' },
-    { who: 'kata', text: 'Tri stranice su potonule tamo. Požurite — ali ne prebrzo!' },
+    { who: 'vaske', text: 'O ne, šta se desilo sa rijekom?' },
+    { who: 'kata', text: 'Polako, mladiću... Riki je noćas tražeći stranice Atlasa po dnu sve zamutio!' },
+    { who: 'kata', text: 'Tri stranice su potonule na dno. Požurite — ali pažljivo!' },
   ],
   'balkan-2': [
     { who: 'kata', text: 'Vjetar ih je odnio gore, na planinu. Ja sam spora... ali zato pametna.' },
     { who: 'riki', text: 'Planina je MOJA! Ovaj put je moje!' },
     { who: 'pip', text: 'Zzz... Riki, je li ovo dio plana?' },
-    { who: 'riki', text: 'Tišina, Pipe!' },
+    { who: 'riki', text: 'Tišina, Pero!' },
   ],
   'balkan-3': [
     { who: 'vaske', text: 'Lažni putokazi... „Stranice OVDJE →“. Ovo je sigurno Riki...' },
@@ -73,8 +73,8 @@ export const EP_END: Record<string, { meet: Line; after: Line[] }> = {
     meet: { who: 'vaske', text: 'Planina je oživjela! Vidi, na onoj stijeni — divokoza!' },
     after: [
       { who: 'pip', text: 'Zzz... uzmi ovo. Meni ne treba...' },
-      { who: 'vaske', text: 'Pip nam je dao tri savjeta! Kad zapne u kvizu, Pip pomaže.' },
-      { who: 'riki', text: 'Pipe! Šta to radiš?!' },
+      { who: 'vaske', text: 'Pero nam je dao tri savjeta! Kad zapne u kvizu, Pero pomaže.' },
+      { who: 'riki', text: 'Pero! Šta to radiš?!' },
       { who: 'pip', text: '...Ništa. Spavam.' },
     ],
   },
@@ -94,7 +94,7 @@ export const BOSS_LINES = {
   lost: { who: 'vaske', text: 'Skoro! Brana se klima. Pokušajmo ovu fazu ponovo.' } as Line,
   win: [
     { who: 'pip', text: 'Mmm... što je ovo tvrdo pod mnom? *povuče polugu*' },
-    { who: 'riki', text: 'Pipeee! *brana pukne, Riki je sav mokar*' },
+    { who: 'riki', text: 'Perooo! *brana pukne, Riki je sav mokar*' },
     { who: 'riki', text: 'Ovo je bila čista sreća! ...Ali dobro igraš, priznajem. Malo.' },
     { who: 'sofija', text: 'Sjajno, istraživači! Atlas je dobio prve prave boje.' },
     { who: 'sofija', text: 'Sljedeće stranice su odletjele preko planina. Put je dug — morate još učiti prije nego krenete.' },

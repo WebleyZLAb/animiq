@@ -73,6 +73,30 @@ export function PlankCard({
   );
 }
 
+/** Drvena tablica sa natpisom (runda, brojač, oznaka dijela mape) — krem slova sa tamnim obrubom. */
+export function PlankTag({ children, style, textStyle, radius = 14 }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; radius?: number }) {
+  return (
+    <Plank radius={radius} style={style}>
+      <View style={styles.tagInner}>
+        <Text style={[styles.tagText, plankText, textStyle]} numberOfLines={1}>{children}</Text>
+      </View>
+    </Plank>
+  );
+}
+
+/** Okruglo drveno dugme sa vektorskom ikonom (zatvori, nazad...). */
+export function PlankIconButton({ name, onPress, label, size = 38 }: { name: React.ComponentProps<typeof Ionicons>['name']; onPress: () => void; label: string; size?: number }) {
+  return (
+    <Pressable onPress={() => { vibrate.tap(); onPress(); }} accessibilityLabel={label} hitSlop={6}>
+      <Plank radius={size / 2}>
+        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={name} size={Math.round(size * 0.58)} style={plankText} />
+        </View>
+      </Plank>
+    </Pressable>
+  );
+}
+
 /** Dugme na dasci: daska je okvir, unutra traka u boji (fill) ili sama daska. */
 export function PlankButton({
   label,
@@ -86,7 +110,7 @@ export function PlankButton({
   small,
   shine,
 }: {
-  label: string;
+  label: React.ReactNode;
   icon?: React.ReactNode;
   onPress: () => void;
   fill?: string | 'parchment';
@@ -115,7 +139,7 @@ export function PlankButton({
         <Plank radius={small ? 14 : 18}>
           <View style={{ padding: fill ? PLANK.inset : 0 }}>
             {fill === 'parchment' ? (
-              <Surface texture="parchmentGlow" style={[styles.btnInner, small && styles.btnSmall, styles.btnParchment, fillEdge ? { borderColor: fillEdge } : null]}>
+              <Surface texture="parchmentGlow" style={[styles.btnInner, small && styles.btnSmall, styles.btnParchment, !small && styles.btnParchmentTall, fillEdge ? { borderColor: fillEdge } : null]}>
                 {icon}
                 <Text style={[styles.btnLabel, small && styles.btnLabelSmall, { color: labelColor ?? PLANK.edge }]}>{label}</Text>
               </Surface>
@@ -194,9 +218,13 @@ const styles = StyleSheet.create({
   parchment: { borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)' },
   btnInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 18 },
   btnParchment: { borderRadius: 12, borderWidth: 2, borderColor: 'rgba(74,42,16,0.6)' },
+  // daska oko pergamenta (inset) i obrub dodaju visinu, pa je unutra manje mjesta: isto visoko kao drveno dugme
+  btnParchmentTall: { paddingVertical: 12 - PLANK.inset - 2 },
   btnLabel: { fontFamily: fonts.displayBold, fontSize: 20, letterSpacing: 0.6 },
   btnSmall: { paddingVertical: 8, paddingHorizontal: 12 },
   btnLabelSmall: { fontSize: 15 },
+  tagInner: { paddingHorizontal: 14, paddingVertical: 4, alignItems: 'center', justifyContent: 'center' },
+  tagText: { fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 0.3 },
 });
 
 /** Polje za unos na pergamentu (svijetla sredina, tamniji ćoškovi). */

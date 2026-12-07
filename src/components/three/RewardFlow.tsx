@@ -8,7 +8,7 @@ import { Text } from '../AppText';
 import { PlankCard, PlankButton, PLANK } from '../Plank';
 import { TokenButton, type TokenItem } from '../Token';
 import { fonts } from '../../theme';
-import { CARDS, RARITY_COLOR, RARITY_LABEL } from '../../game/display';
+import { CARDS } from '../../game/display';
 import { Canvas } from './Canvas3D';
 import { ChestScene, type ChestKind } from './ChestScene';
 import { CardScene } from './CardScene';
@@ -68,7 +68,6 @@ function CardStage({ id, isNew, last, onNext }: { id: string; isNew: boolean; la
         <>
           <Text style={styles.title}>{isNew ? 'Nova karta!' : 'Karta!'}</Text>
           <Text style={styles.cardName}>{c.ime.bs}</Text>
-          <Text style={[styles.rarity, { backgroundColor: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
         </>
       )}
     >
@@ -125,11 +124,10 @@ function Stage({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,8,0,0.75)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(12,6,0,0.88)', justifyContent: 'center', alignItems: 'center', padding: 20 },
   panelSlot: { alignSelf: 'stretch', alignItems: 'center', minHeight: 190 },
   panel: { alignSelf: 'stretch', maxWidth: 420, width: '100%', marginTop: -10 },
   inner: { alignItems: 'center', gap: 10, padding: 16 },
   title: { fontFamily: fonts.displayBold, fontSize: 22, color: PLANK.edge, textAlign: 'center' },
   cardName: { fontFamily: fonts.displayBold, fontSize: 26, color: PLANK.edge },
-  rarity: { fontFamily: fonts.bodyBlack, fontSize: 12, letterSpacing: 1, color: '#fff', paddingHorizontal: 12, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
 });

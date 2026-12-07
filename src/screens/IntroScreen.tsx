@@ -170,7 +170,7 @@ export function IntroScreen({ onDone }: { onDone: () => void }) {
         <Animated.View entering={FadeIn.duration(300)} style={[styles.skip, { top: insets.top + 10 }]}>
           <Pressable onPress={finish} accessibilityLabel="Preskoči uvod" hitSlop={10}>
             <Plank radius={12} style={styles.noShadow}>
-              <Text style={styles.skipText}>Preskoči ▸▸</Text>
+              <Text style={styles.skipText}>Preskoči</Text>
             </Plank>
           </Pressable>
         </Animated.View>

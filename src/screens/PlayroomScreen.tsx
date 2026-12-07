@@ -163,10 +163,12 @@ const nameSize = (name: string, cardW: number) => {
 
 export function MemoryGame({ owned, onExit, onFinish }: { owned: string[]; onExit: () => void; onFinish: (s: Stars) => void }) {
   const rng = useMemo(() => makeRng(Date.now() & 0xffffffff), []);
-  const tiles = useMemo<Tile[]>(() => {
+  // Izvlači se jednom, na početku igre: `owned` je nov niz pri svakom crtanju App-a (npr. kad learn() upiše znanje),
+  // pa bi useMemo([owned]) usred igre izvukao druge životinje.
+  const [tiles] = useState<Tile[]>(() => {
     const six = sample(ownedPool(owned, 6), 6, rng);
     return shuffled(six.flatMap((a) => [{ key: `${a}-e`, animal: a, face: 'emoji' as const }, { key: `${a}-i`, animal: a, face: 'ime' as const }]), rng);
-  }, [owned, rng]);
+  });
   const [open, setOpen] = useState<string[]>([]);
   const [found, setFound] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
@@ -254,10 +256,12 @@ const ROUNDS = 4;
 
 export function NameGame({ owned, onExit, onFinish }: { owned: string[]; onExit: () => void; onFinish: (s: Stars) => void }) {
   const rng = useMemo(() => makeRng(Date.now() & 0xffffffff), []);
-  const animals = useMemo(() => {
+  // Izvlači se jednom, na početku igre: `owned` je nov niz pri svakom crtanju App-a (npr. kad learn() upiše znanje),
+  // pa bi useMemo([owned]) usred igre izvukao druge životinje.
+  const [animals] = useState(() => {
     const pool = ownedPool(owned, ROUNDS).filter((id) => CARDS[id].ime.bs.replace(/\s/g, '').length <= 10);
     return sample(pool, ROUNDS, rng);
-  }, [owned, rng]);
+  });
   const [round, setRound] = useState(0);
   const [typed, setTyped] = useState(0);
   const [used, setUsed] = useState<number[]>([]);
@@ -335,12 +339,14 @@ const SORT_COUNT = 8;
 
 export function SortGame({ owned, onExit, onFinish }: { owned: string[]; onExit: () => void; onFinish: (s: Stars) => void }) {
   const rng = useMemo(() => makeRng(Date.now() & 0xffffffff), []);
-  const animals = useMemo(() => {
+  // Izvlači se jednom, na početku igre: `owned` je nov niz pri svakom crtanju App-a (npr. kad learn() upiše znanje),
+  // pa bi useMemo([owned]) usred igre izvukao druge životinje.
+  const [animals] = useState(() => {
     const withZone = (ids: string[]) => ids.filter((id) => ZONE_OF[id]);
     const mine = withZone(owned);
     const pool = mine.length >= SORT_COUNT ? mine : [...mine, ...withZone(BALKAN_IDS).filter((id) => !mine.includes(id))];
     return sample(pool, SORT_COUNT, rng);
-  }, [owned, rng]);
+  });
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<Zone | null>(null);
   const [right, setRight] = useState(0);

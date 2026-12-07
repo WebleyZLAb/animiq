@@ -6,7 +6,7 @@ import { View, StyleSheet, Image, ImageBackground } from 'react-native';
 import { Text } from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { useSharedValue, useAnimatedStyle, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { fonts } from '../theme';
+import { colors, fonts } from '../theme';
 import { Lik } from '../components/Lik';
 import { Plank, PlankCard, PlankButton, PLANK, plankText } from '../components/Plank';
 import { Surface } from '../components/Surface';
@@ -84,7 +84,7 @@ export function ResultScreen({
 
           <View style={styles.actions}>
             <PlankButton label={won ? backLabel : 'Pokušaj opet'} onPress={won ? onMap : onAgain} shine />
-            <PlankButton label={won ? (stars < 3 ? 'Igraj opet za više zvjezdica' : 'Igraj opet') : backLabel} onPress={won ? onAgain : onMap} small />
+            <PlankButton label={won ? (stars < 3 ? 'Osvoji više zvjezdica' : 'Igraj opet') : backLabel} onPress={won ? onAgain : onMap} fill="parchment" labelColor={colors.plaque} />
           </View>
         </View>
       </SafeAreaView>

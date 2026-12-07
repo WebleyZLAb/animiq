@@ -4,6 +4,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, StyleSheet, Pressable, ScrollView, ImageBackground } from 'react-native';
 import { Text } from '../components/AppText';
+import { Plank, PlankIconButton, PlankTag, PLANK, plankText } from '../components/Plank';
+import { Surface } from '../components/Surface';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { vibrate } from '../state/settings';
 import { colors, fonts } from '../theme';
@@ -120,7 +122,7 @@ export function QuizScreen({
     const gone = pipRemovable(q, removed, rng);
     if (!gone || !usePip()) return;
     setRemoved([...removed, gone]);
-    setLine(`Pip: ${REACT.pipHint()}`);
+    setLine(`Pero: ${REACT.pipHint()}`);
   }
 
   function tapOrder(id: string) {
@@ -140,24 +142,20 @@ export function QuizScreen({
       <View style={styles.dim} pointerEvents="none" />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.bar}>
-          <Pressable onPress={onExit} style={styles.exit}>
-            <Ionicons name="close" size={22} style={styles.exitText} />
-          </Pressable>
-          <View style={styles.countPill}>
-            <Text style={styles.countText}>
-              {i + 1} / {questions.length}
-            </Text>
-          </View>
+          <PlankIconButton name="close" onPress={onExit} label="Izađi" />
+          <PlankTag>
+            {i + 1} / {questions.length}
+          </PlankTag>
           <View style={{ flex: 1 }} />
           {!!timer && !answered && (
-            <View style={[styles.streakPill, left <= 3 && { backgroundColor: colors.coral }]}>
-              <Text style={styles.streakText}><Ionicons name="timer" size={16} color={colors.gold} /> {Math.max(0, left)}</Text>
-            </View>
+            <PlankTag textStyle={left <= 3 ? { color: '#FFB4A8' } : undefined}>
+              <Ionicons name="timer" size={16} color={colors.gold} /> {Math.max(0, left)}
+            </PlankTag>
           )}
           {streak >= 2 && (
-            <View style={styles.streakPill}>
-              <Text style={styles.streakText}><Ionicons name="flame" size={16} color={colors.gold} /> x{streak}</Text>
-            </View>
+            <PlankTag>
+              <Ionicons name="flame" size={16} color={colors.gold} /> x{streak}
+            </PlankTag>
           )}
         </View>
         {header}
@@ -170,9 +168,10 @@ export function QuizScreen({
             </View>
           </View>
 
-          <View style={styles.board}>
-            <View style={[styles.leaf, { left: 10 }]} />
-            <View style={[styles.leaf, { right: 10 }]} />
+          {/* tabla sa pitanjem: drvena daska sa pergamentom (vizuelni pravac) */}
+          <Plank radius={20} style={styles.boardShadow}>
+          <View style={{ padding: PLANK.inset }}>
+          <Surface texture="parchmentGlow" style={styles.board}>
 
             {q.kind === 'compare' && (
               <>
@@ -227,7 +226,9 @@ export function QuizScreen({
                 </View>
               </>
             )}
+          </Surface>
           </View>
+          </Plank>
 
           <View style={styles.answers}>
             {q.kind === 'compare' &&
@@ -268,12 +269,14 @@ export function QuizScreen({
         {canPip && (
           <Pressable onPress={pip} style={styles.pip}>
             <Lik who="pip" size={74} />
-            <View style={styles.pipBtn}>
-              <Ionicons name="bulb" size={28} color="#5A3B00" style={styles.pipIcon} />
+            <Plank radius={18} style={styles.pipBtn}>
+              <View style={styles.pipInner}>
+                <Ionicons name="bulb" size={28} style={plankText} />
+              </View>
               <View style={styles.pipCount}>
                 <Text style={styles.pipCountText}>{pipHints}</Text>
               </View>
-            </View>
+            </Plank>
           </Pressable>
         )}
       </SafeAreaView>
@@ -324,7 +327,7 @@ function AnimalOption({ id, state, sub, badge, onPress }: { id: string; state: O
   return (
     <Pressable onPress={onPress} style={[styles.option, optStyle(state)]}>
       <Portret id={id} size={76} radius={12} />
-      <Text style={styles.optName} numberOfLines={1}>{CARDS[id].ime.bs}</Text>
+      <Text style={styles.optName} numberOfLines={2}>{CARDS[id].ime.bs}</Text>
       {sub && <Text style={styles.optVal}>{sub}</Text>}
       {badge && (
         <View style={styles.badge}>
@@ -347,26 +350,14 @@ const styles = StyleSheet.create({
   dim: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(30,15,5,0.15)' },
   safe: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingTop: 6 },
-  exit: {
-    width: 42, height: 42, borderRadius: 12, backgroundColor: colors.coral, borderWidth: 3, borderColor: '#fff',
-    alignItems: 'center', justifyContent: 'center', shadowColor: colors.coralDark, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0,
-  },
-  exitText: { color: '#fff' },
-  countPill: { backgroundColor: colors.leaf, borderRadius: 999, borderWidth: 3, borderColor: colors.gold, paddingHorizontal: 16, paddingVertical: 4 },
-  countText: { fontFamily: fonts.displayBold, fontSize: 18, color: '#fff', ...outline },
-  streakPill: { backgroundColor: '#5A2A0E', borderRadius: 999, borderWidth: 3, borderColor: colors.gold, paddingHorizontal: 12, paddingVertical: 4 },
-  streakText: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.gold },
   body: { paddingBottom: 110, paddingHorizontal: 16 },
   sofija: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4, marginBottom: -14, zIndex: 2, paddingLeft: 6 },
   bubble: {
     flex: 1, backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: colors.wood, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 26, marginLeft: -6,
   },
   bubbleText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.ink },
-  board: {
-    backgroundColor: '#FFF3D6', borderRadius: 20, borderWidth: 5, borderColor: colors.wood, paddingTop: 20, paddingBottom: 14, paddingHorizontal: 12, gap: 10,
-    shadowColor: 'rgba(40,20,5,0.55)', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 1, shadowRadius: 0, elevation: 6,
-  },
-  leaf: { position: 'absolute', top: -10, width: 22, height: 14, borderRadius: 10, backgroundColor: '#5DAE3A', borderWidth: 2, borderColor: '#2F7A1E' },
+  boardShadow: {},
+  board: { borderRadius: 14, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', paddingTop: 16, paddingBottom: 12, paddingHorizontal: 10, gap: 10 },
   question: { fontFamily: fonts.displayBold, fontSize: 26, lineHeight: 31, color: colors.plaque, textAlign: 'center' },
   small: { fontFamily: fonts.bodyBlack, fontSize: 14, color: colors.wood, textAlign: 'center' },
   pair: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
@@ -377,8 +368,8 @@ const styles = StyleSheet.create({
   answers: { gap: 10, marginTop: 14 },
   twoCol: { flexDirection: 'row', gap: 10 },
   pill: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 62, backgroundColor: '#FFF3D6', borderRadius: 999,
-    borderWidth: 4, borderColor: colors.wood, paddingHorizontal: 12, paddingVertical: 6,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 62, backgroundColor: '#F3E2BF', borderRadius: 999,
+    borderWidth: 4, borderColor: PLANK.edge, paddingHorizontal: 12, paddingVertical: 6,
     shadowColor: '#5A3510', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 1, shadowRadius: 0, elevation: 4,
   },
   pillRight: { backgroundColor: colors.leaf, borderColor: '#D9FFC9' },
@@ -388,23 +379,20 @@ const styles = StyleSheet.create({
   pillMark: { position: 'absolute', right: 8, width: 42, height: 42, borderRadius: 21, borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   pillMarkCompact: { top: -12, right: -8, width: 34, height: 34 },
   pillMarkText: { color: '#fff' },
-  option: { flex: 1, maxWidth: 110, backgroundColor: '#fff', borderRadius: 16, borderWidth: 3, borderColor: '#E8C987', alignItems: 'center', padding: 6, gap: 3 },
+  option: { flex: 1, maxWidth: 110, backgroundColor: 'rgba(255,248,232,0.75)', borderRadius: 16, borderWidth: 3, borderColor: 'rgba(74,42,16,0.45)', alignItems: 'center', padding: 6, gap: 3 },
   right: { borderColor: colors.leaf, backgroundColor: colors.leafPale },
   wrongOpt: { borderColor: colors.coral, backgroundColor: '#FFECEC' },
-  chosen: { borderColor: colors.violet, backgroundColor: '#F7F0FF' },
-  badge: { position: 'absolute', top: -8, right: -8, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.violet, borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  chosen: { borderColor: colors.gold, backgroundColor: '#FFF0C8' },
+  badge: { position: 'absolute', top: -8, right: -8, width: 30, height: 30, borderRadius: 15, backgroundColor: PLANK.edge, borderWidth: 2, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: fonts.displayBold, fontSize: 16, color: '#fff' },
-  optName: { fontFamily: fonts.display, fontSize: 14, color: colors.ink, textAlign: 'center' },
+  optName: { fontFamily: fonts.display, fontSize: 13, lineHeight: 15, color: colors.ink, textAlign: 'center' },
   optVal: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.inkSoft },
   pip: { position: 'absolute', right: 8, bottom: 8, flexDirection: 'row', alignItems: 'flex-end' },
-  pipBtn: {
-    width: 62, height: 62, borderRadius: 18, backgroundColor: colors.sun, borderWidth: 3, borderColor: '#FFF1B8', alignItems: 'center', justifyContent: 'center',
-    marginLeft: -14, shadowColor: colors.sunDark, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 1, shadowRadius: 0,
-  },
-  pipIcon: {},
-  pipCount: { position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: '#3A2410', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  pipBtn: { marginLeft: -14 },
+  pipInner: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center' },
+  pipCount: { position: 'absolute', right: -6, bottom: -6, width: 26, height: 26, borderRadius: 13, backgroundColor: '#E53935', borderWidth: 2, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   pipCountText: { fontFamily: fonts.displayBold, fontSize: 13, color: '#fff' },
   footer: { gap: 10, marginTop: 14 },
-  explainBox: { backgroundColor: '#FFF8EC', borderRadius: 16, borderWidth: 3, padding: 10 },
+  explainBox: { backgroundColor: '#F3E2BF', borderRadius: 16, borderWidth: 3, padding: 10 },
   explain: { fontFamily: fonts.bodyBlack, fontSize: 15, lineHeight: 21, textAlign: 'center' },
 });

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ImageBackground, Image } from 'react-native';
+import { Lik } from './src/components/Lik';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
@@ -9,7 +10,7 @@ import { colors } from './src/theme';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { PlayerScreen } from './src/screens/PlayerScreen';
-import { MAP_BG } from './src/components/ui';
+import { MAP_BG, ICON } from './src/components/ui';
 import { startCloudSync } from './src/services/cloudSync';
 import { SplashScreen, SPLASH_MS } from './src/screens/SplashScreen';
 import { AdventureScreen } from './src/screens/AdventureScreen';
@@ -31,6 +32,7 @@ import { EPISODES, type EpisodeDef, type LevelDef } from './src/engine/levels';
 import { LEVEL_INTRO, EP_END, BOSS_LINES, REACT, COMIC, withName, type Line } from './src/game/script';
 import { CARDS, duelPool } from './src/game/display';
 import { RewardFlow, type Reward } from './src/components/three/RewardFlow';
+import { LevelUpOverlay } from './src/components/LevelUpOverlay';
 
 type Result = { level: LevelDef; won: boolean; stars: 0 | 1 | 2 | 3; xp: number; shells: number; newCards: number; title: string; line: string };
 
@@ -49,10 +51,6 @@ type Screen =
   | { name: 'play'; game: PlayGame; key: number }
   | { name: 'playResult'; game: PlayGame; stars: 0 | 1 | 2 | 3; shells: number; xp: number; line: string };
 
-function levelUpText(up: LevelUp) {
-  if (!up) return '';
-  return ` Novi nivo ${up.level}! +${up.shells} 🐚${up.pearls ? ` i ${up.pearls} ⚪` : ''}, ribice su pune.`;
-}
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -61,6 +59,12 @@ export default function App() {
   });
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   // 3D otvaranje škrinje (i otkrivanje karata) preko ekrana; `then` ide kad se zatvori
+  // novi nivo čeka ekran rezultata (kod šefa se prvo vidi strip), pa tek tada iskoči medalja
+  const [levelUp, setLevelUp] = useState<LevelUp>(null);
+  // upravo pređen nivo: mapa mu animira zvjezdice / pečat pri prvom sljedećem prikazu
+  const [justDone, setJustDone] = useState<string | null>(null);
+  // upravo otvorena epizoda (segment mape): mapa digne maglu i pređe kamerom na nju
+  const [justOpened, setJustOpened] = useState<number | null>(null);
   const [reward, setReward] = useState<(Reward & { then: () => void }) | null>(null);
   const game = useGame();
   const [hydrated, setHydrated] = useState(() => useGame.persist.hasHydrated());
@@ -132,8 +136,10 @@ export default function App() {
     const reward = game.finishLevel(level.id, stars, true);
     setScreen({
       name: 'result',
-      result: { level, won, stars, newCards, xp: reward.xp, shells: reward.shells, title, line: line + levelUpText(reward.levelUp) },
+      result: { level, won, stars, newCards, xp: reward.xp, shells: reward.shells, title, line },
     });
+    setLevelUp(reward.levelUp);
+    if (won) setJustDone(level.id);
   };
 
   let content: React.ReactNode = null;
@@ -169,11 +175,12 @@ export default function App() {
     const done = (stars: 0 | 1 | 2 | 3) => {
       const r = game.finishPlay(g, stars);
       const line = r.shells
-        ? levelUpText(r.levelUp).trim() // nagrade se vide na daščicama ispod
+        ? 'Sjajno odigrano!' // nagrade se vide na daščicama ispod
         : stars
           ? 'Za danas su nagradne igre potrošene — ali svaka igra i dalje uči!'
           : 'Hajde još jednom, ide ti sve bolje!';
       setScreen({ name: 'playResult', game: g, stars, shells: r.shells, xp: r.xp, line });
+      setLevelUp(r.levelUp);
     };
     if (g === 'memorija') content = <MemoryGame key={screen.key} owned={owned} onExit={back} onFinish={done} />;
     else if (g === 'ime') content = <NameGame key={screen.key} owned={owned} onExit={back} onFinish={done} />;
@@ -210,11 +217,16 @@ export default function App() {
     content = (
       <AdventureScreen
         message={screen.message}
+        justDone={justDone}
+        onJustDoneSeen={() => setJustDone(null)}
+        justOpened={justOpened}
+        onJustOpenedSeen={() => setJustOpened(null)}
         onBack={() => setScreen({ name: 'home' })}
         onPlay={play}
         onChest={(ep) => {
           const r = game.openEpisodeChest(ep.id, ep.rewardAnimal, ep.habitatGift, ep.pipHints);
           if (!r) return;
+          setJustOpened(EPISODES.findIndex((e) => e.id === ep.id) + 1);
           setReward({
             kind: 'srebrna',
             title: 'Srebrna škrinja!',
@@ -310,6 +322,7 @@ export default function App() {
           onDone={() => {
             game.gainCard(level.animal);
             game.finishLevel(level.id, 0, false);
+            setJustDone(level.id);
             toMap();
           }}
         />
@@ -322,6 +335,8 @@ export default function App() {
           onExit={() => toMap()}
           onWin={(stars) => {
             const reward = game.finishLevel(level.id, stars, true);
+            setLevelUp(reward.levelUp);
+            setJustDone(level.id);
             setScreen({
               name: 'comic',
               title: 'Brana je pala!',
@@ -332,7 +347,7 @@ export default function App() {
                 result: {
                   level, won: true, stars, newCards: 0, xp: reward.xp, shells: reward.shells,
                   title: 'Balkan je spašen!',
-                  line: `Brana-matik 3000 je srušen. Otvori zlatnu škrinju na mapi!${levelUpText(reward.levelUp)}`,
+                  line: `Brana-matik 3000 je srušen. Čeka te zlatna škrinja!`,
                 },
               },
             });
@@ -357,25 +372,30 @@ export default function App() {
     );
   } else if (screen.name === 'comic') {
     const next = screen.then;
-    content = (
-      <>
-        <ComicScreen title={screen.title} lines={screen.lines} bg={MAP_BG[screen.bg ?? 0]} doneLabel="Dalje" onDone={() => setScreen(next)} />
-        {!game.nickname && <NameModal />}
-      </>
+    // Razgovor kreće tek kad igrač upiše ime; do tada samo zamućena pozadina i unos imena.
+    content = game.nickname ? (
+      <ComicScreen title={screen.title} lines={screen.lines} bg={MAP_BG[screen.bg ?? 0]} doneLabel="Dalje" onDone={() => setScreen(next)} />
+    ) : (
+      <View style={{ flex: 1 }}>
+        <ImageBackground source={MAP_BG[screen.bg ?? 0]} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={10} />
+        <NameModal />
+      </View>
     );
   } else if (screen.name === 'chest') {
     const { ep, shells, gift } = screen;
     const end = EP_END[ep.id];
-    const extra = [
-      `Srebrna škrinja: +${shells} 🐚`,
-      gift ? `Katin poklon za stanište: +${gift} 🐚` : '',
-      ep.pipHints ? `+${ep.pipHints} Pipova savjeta` : '',
-    ].filter(Boolean);
+    const shellIcon = <Image source={ICON.skoljka} style={{ width: 24, height: 24 }} resizeMode="contain" />;
+    const gifts = [
+      { icon: shellIcon, text: `Srebrna škrinja +${shells}` },
+      ...(gift ? [{ icon: shellIcon, text: `Katin poklon +${gift}` }] : []),
+      ...(ep.pipHints ? [{ icon: <Lik who="pip" size={28} />, text: `+${ep.pipHints} Perina savjeta` }] : []),
+    ];
     content = (
       <MeetScreen
         animal={ep.rewardAnimal}
         question={ep.rewardQuestion}
-        intro={{ who: end.meet.who, text: `${end.meet.text} (${extra.join(' · ')})` }}
+        intro={end.meet}
+        gifts={gifts}
         doneLabel="Završi epizodu"
         onExit={() => toMap()}
         onDone={() =>
@@ -405,6 +425,9 @@ export default function App() {
               then?.();
             }}
           />
+          {levelUp && (screen.name === 'result' || screen.name === 'playResult') ? (
+            <LevelUpOverlay up={levelUp} onDone={() => setLevelUp(null)} />
+          ) : null}
           <StatusBar style="dark" />
         </Animated.View>
       </View>

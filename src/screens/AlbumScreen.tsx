@@ -10,12 +10,12 @@ import { Text } from '../components/AppText';
 import { colors, fonts, radii } from '../theme';
 import { Plank, PlankCard, PlankButton, PLANK } from '../components/Plank';
 import { TopHud } from '../components/TopHud';
-import { ICON, ICON_EXTRA, CARD_BACK } from '../components/ui';
+import { ICON, ICON_EXTRA, CARD_BACK, CARD_FRAME } from '../components/ui';
 import { useGame } from '../state/game';
 import { knowLevel, KNOWN_AT, MASTERED_AT, MASTERED_DAYS } from '../engine/knowledge';
 import { STAT_KEYS, type Card } from '../engine/cards';
 import { CARDS, ALL_IDS, EMOJI, STAT_INFO, RARITY_LABEL, RARITY_COLOR, SET_LABEL, fmt, endangeredNote } from '../game/display';
-import { Portret } from '../components/Portret';
+import { Portret, PORTRAIT_IMG } from '../components/Portret';
 import { Surface } from '../components/Surface';
 
 const GRID_GAP = 10;
@@ -39,12 +39,12 @@ export function AlbumScreen({ onBack }: { onBack: () => void }) {
   const ids = idsOf(set);
   const have = ids.filter((id) => cards[id]?.status === 'imam').length;
   const totalHave = ALL_BALKAN_IDS.filter((id) => cards[id]?.status === 'imam').length;
-  // Veličina karte: 3 kolone preko cijele širine, a po visini stanu 3 reda i trećina četvrtog,
-  // da se vidi da ima još karata ispod (skrol).
+  // Veličina karte: 3 kolone preko cijele širine; visina = kvadratna slika + ime u dva reda + rijetkost + rub okvira.
   const [area, setArea] = useState({ w: 0, h: 0 });
   const colW = Math.max(60, Math.floor((area.w - GRID_PAD * 2 - GRID_GAP * 2 - 2) / 3));
-  const cellH = area.h ? Math.max(colW * 1.1, Math.floor((area.h - GRID_PAD - GRID_GAP * 3) / (3 + 1 / 3))) : colW / 0.74;
-  const portrait = Math.floor(Math.min(colW - 22, cellH - 64));
+  const cellH = Math.round(colW * 1.07 + 64);
+  // Portreti su kvadratni: slika ide preko cijele širine otvora okvira i ostaje kvadrat, da se životinja vidi cijela.
+  const artH = colW * 0.82;
 
   return (
     <BgSafeArea style={styles.safe} edges={['top', 'bottom']}>
@@ -98,31 +98,37 @@ export function AlbumScreen({ onBack }: { onBack: () => void }) {
                     <Image source={CARD_BACK[c.rijetkost]} style={styles.cardBackImg} resizeMode="contain" />
                   </View>
                 ) : (
-                <Plank radius={12} style={styles.cardPlank} edge={mastered ? colors.gold : known ? RARITY_COLOR[c.rijetkost] : undefined}>
+                // ukrasni okvir u boji rijetkosti; slika životinje zauzima gornji dio karte, ime i rijetkost ispod.
+                // Viđena a neosvojena karta: samo jako zamućena slika, bez teksta.
+                <View style={styles.cardFrame}>
                   <Surface texture="parchmentGlow" style={styles.card}>
-                    {!known && <View style={styles.unknownTint} pointerEvents="none" />}
                     {mastered && <View style={styles.masteredTint} pointerEvents="none" />}
-                    <Portret id={id} size={portrait} silhouette={!known} />
-                    <Text style={[styles.name, !known && styles.nameUnknown]} numberOfLines={1}>
-                      {c.ime.bs}
-                    </Text>
-                    {known && (
-                      <Text style={[styles.rarity, { color: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
-                    )}
-                    {known && (cards[id]?.count ?? 0) > 1 && <Text style={styles.count}>×{cards[id].count}</Text>}
-                    {known && endangeredNote(id) && (
-                      <Ionicons name="shield-checkmark" size={14} color={colors.coralDark} style={styles.badgeMini} />
-                    )}
-                    {known && knowLevel(knowledge[id]) !== 'nova' && (
-                      <Ionicons
-                        name={knowLevel(knowledge[id]) === 'savladana' ? 'medal' : 'star'}
-                        size={14}
-                        color={colors.sunDark}
-                        style={styles.know}
-                      />
-                    )}
                   </Surface>
-                </Plank>
+                  <View style={[styles.art, { top: colW * 0.12, left: colW * 0.09, right: colW * 0.09, height: known ? artH : cellH - colW * 0.24 }]}>
+                    {PORTRAIT_IMG[id] ? (
+                      <Image source={PORTRAIT_IMG[id]} style={styles.artImg} resizeMode="cover" blurRadius={known ? 0 : 14} />
+                    ) : (
+                      <Text style={{ fontSize: colW * 0.45 }}>{EMOJI[id] ?? '🐾'}</Text>
+                    )}
+                    {!known && <View style={styles.unknownTint} pointerEvents="none" />}
+                    {known && knowLevel(knowledge[id]) !== 'nova' && (
+                      <Ionicons name={knowLevel(knowledge[id]) === 'savladana' ? 'medal' : 'star'} size={14} color={colors.sunDark} style={[styles.chip, styles.know]} />
+                    )}
+                    {known && endangeredNote(id) && (
+                      <Ionicons name="shield-checkmark" size={14} color={colors.coralDark} style={[styles.chip, styles.badgeMini]} />
+                    )}
+                    {known && (cards[id]?.count ?? 0) > 1 && <Text style={[styles.chip, styles.count]}>×{cards[id].count}</Text>}
+                  </View>
+                  {known && (
+                    <View style={[styles.label, { top: colW * 0.12 + artH, bottom: colW * 0.16, left: colW * 0.07, right: colW * 0.07 }]}>
+                      <Text style={[styles.name, { fontSize: nameSize(c.ime.bs, colW) }]} numberOfLines={2}>
+                        {c.ime.bs}
+                      </Text>
+                      <Text style={[styles.rarity, { color: RARITY_COLOR[c.rijetkost] }]}>{RARITY_LABEL[c.rijetkost]}</Text>
+                    </View>
+                  )}
+                  <CardFrame rarity={c.rijetkost} w={colW} h={cellH} dim={!known} />
+                </View>
                 )}
               </Pressable>
             );
@@ -226,6 +232,39 @@ function KnowLine({ id }: { id: string }) {
   );
 }
 
+// Ime ide u najviše dva reda; samo ako je neka riječ preduga za širinu karte, tom imenu se smanji slova.
+function nameSize(name: string, colW: number): number {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  const avail = colW * 0.86;
+  return Math.max(10, Math.min(14, Math.floor(avail / (longest * 0.6))));
+}
+
+// Okvir se ne razvlači cijeli: gornja i donja polovina ostaju u prirodnoj razmjeri (dragulji i ugaoni ukrasi),
+// a produži se samo uska traka ravnih bočnih šina iz sredine slike.
+const FRAME_RATIO = 1.38; // visina/širina generisanog okvira
+function CardFrame({ rarity, w, h, dim }: { rarity: Card['rijetkost']; w: number; h: number; dim?: boolean }) {
+  const src = CARD_FRAME[rarity];
+  const natH = w * FRAME_RATIO;
+  const style = [styles.frameImg, dim && { opacity: 0.55 }];
+  if (h <= natH + 1) return <Image source={src} style={style} resizeMode="stretch" pointerEvents="none" />;
+  const half = natH * 0.45;
+  const mid = h - half * 2;
+  const sliceH = mid / 0.1; // traka 45–55 % slike rastegnuta na srednji dio
+  return (
+    <View style={[StyleSheet.absoluteFill, dim && { opacity: 0.55 }]} pointerEvents="none">
+      <View style={{ height: half, overflow: 'hidden' }}>
+        <Image source={src} style={{ width: w, height: natH }} resizeMode="stretch" />
+      </View>
+      <View style={{ height: mid, overflow: 'hidden' }}>
+        <Image source={src} style={{ width: w, height: sliceH, marginTop: -sliceH * 0.45 }} resizeMode="stretch" />
+      </View>
+      <View style={{ height: half, overflow: 'hidden' }}>
+        <Image source={src} style={{ width: w, height: natH, marginTop: -(natH - half) }} resizeMode="stretch" />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   plaqueWrap: { marginHorizontal: 14, marginTop: 4 },
@@ -244,22 +283,28 @@ const styles = StyleSheet.create({
   page: { flex: 1, marginHorizontal: 12, marginTop: 10, marginBottom: 10 },
   pageInner: { flex: 1, margin: PLANK.inset, borderRadius: 12, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', paddingTop: 8 },
   pageNote: { fontFamily: fonts.bodyBlack, fontSize: 12, color: colors.sunDark, textAlign: 'center' },
-  know: { position: 'absolute', top: 4, left: 6, fontSize: 13 },
+  know: { bottom: 4, left: 4 },
   knowLine: { fontFamily: fonts.bodyBlack, fontSize: 13, color: colors.sunDark, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP, padding: GRID_PAD, justifyContent: 'flex-start' },
   gridArea: { flex: 1 },
-  cardPlank: { flex: 1 },
+  cardFrame: { flex: 1 },
+  frameImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   cardBack: { flex: 1 },
   cardBackImg: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  card: { flex: 1, margin: 4, borderRadius: 8, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.45)', alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 },
-  unknownTint: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(74,42,16,0.12)' },
+  card: { position: 'absolute', top: '3%', bottom: '3%', left: '5%', right: '5%', borderRadius: 10, overflow: 'hidden' },
+  art: { position: 'absolute', borderRadius: 8, overflow: 'hidden', backgroundColor: '#DCEFE6', alignItems: 'center', justifyContent: 'center' },
+  artImg: { width: '100%', height: '100%' },
+  // ime uvijek zauzima dva reda (kratko ime u prvom), pa je rijetkost na istoj visini na svim kartama
+  label: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-start', paddingTop: 4, gap: 1 },
+  chip: { position: 'absolute', backgroundColor: 'rgba(255,248,232,0.9)', borderRadius: 9, overflow: 'hidden', paddingHorizontal: 3, paddingVertical: 1 },
+  unknownTint: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(74,42,16,0.3)' },
   masteredTint: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,214,107,0.35)' },
   emoji: { fontSize: 40 },
-  name: { fontFamily: fonts.display, fontSize: 14, color: PLANK.edge },
+  name: { fontFamily: fonts.display, fontSize: 14, lineHeight: 16, height: 32, color: PLANK.edge, textAlign: 'center' },
   nameUnknown: { color: 'rgba(74,42,16,0.5)' },
   rarity: { fontFamily: fonts.bodyBlack, fontSize: 10 },
-  count: { position: 'absolute', top: 4, right: 6, fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.inkSoft },
-  badgeMini: { position: 'absolute', top: 4, left: 6, fontSize: 12 },
+  count: { bottom: 4, right: 4, fontFamily: fonts.bodyBlack, fontSize: 11, color: colors.inkSoft },
+  badgeMini: { bottom: 4, left: 26 },
   backdrop: { flex: 1, backgroundColor: 'rgba(14,42,36,0.55)', justifyContent: 'center', padding: 20 },
   sheetWrap: { maxHeight: '88%' },
   sheet: { flexShrink: 1, margin: PLANK.inset, borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', padding: 18, gap: 10, alignItems: 'stretch' },

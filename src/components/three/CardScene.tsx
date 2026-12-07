@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { texSrc } from './Canvas3D';
 import { PORTRAIT_IMG } from '../Portret';
-import { CARD_BACK } from '../ui';
+import { CARD_BACK, CARD_FRAME } from '../ui';
+import { useSettings } from '../../state/settings';
 import { CARDS, RARITY_COLOR } from '../../game/display';
 
 const T_FLY = 0.8;
@@ -18,6 +19,15 @@ export const CARD_FLIP_AT = T_FLIP;
 const CW = 1.48; // širina karte (odnos kao poleđina, 0.74)
 const CH = 2.0;
 const SPARKS = 40;
+
+// natpis rijetkosti na karti (slika, jer 3D nema tekst): latinica i ćirilica, prati podešeno pismo
+const RARITY_TAG = {
+  obicna: { lat: require('../../../assets/ui/rijetkost/obicna-lat.webp'), cyr: require('../../../assets/ui/rijetkost/obicna-cyr.webp') },
+  rijetka: { lat: require('../../../assets/ui/rijetkost/rijetka-lat.webp'), cyr: require('../../../assets/ui/rijetkost/rijetka-cyr.webp') },
+  epska: { lat: require('../../../assets/ui/rijetkost/epska-lat.webp'), cyr: require('../../../assets/ui/rijetkost/epska-cyr.webp') },
+  legendarna: { lat: require('../../../assets/ui/rijetkost/legendarna-lat.webp'), cyr: require('../../../assets/ui/rijetkost/legendarna-cyr.webp') },
+};
+const PARCHMENT = require('../../../assets/ui/tex-pergament-ravno.webp');
 
 // stalni "slučajni" brojevi (render mora biti čist, bez Math.random)
 const rnd = (n: number) => {
@@ -37,7 +47,14 @@ export function CardScene({ id, onRevealed }: { id: string; onRevealed?: () => v
   const rarity = card.rijetkost;
   const color = RARITY_COLOR[rarity];
   const legendary = rarity === 'legendarna';
-  const [portrait, back] = useLoader(THREE.TextureLoader, [texSrc(PORTRAIT_IMG[id]), texSrc(CARD_BACK[rarity])]);
+  const pismo = useSettings((st) => st.pismo);
+  const [portrait, back, frame, tag, parchment] = useLoader(THREE.TextureLoader, [
+    texSrc(PORTRAIT_IMG[id]),
+    texSrc(CARD_BACK[rarity]),
+    texSrc(CARD_FRAME[rarity]),
+    texSrc(RARITY_TAG[rarity][pismo === 'cyr' ? 'cyr' : 'lat']),
+    texSrc(PARCHMENT),
+  ]);
 
   const group = useRef<THREE.Group>(null);
   const glow = useRef<THREE.PointLight>(null);
@@ -115,22 +132,23 @@ export function CardScene({ id, onRevealed }: { id: string; onRevealed?: () => v
       <pointLight ref={glow} position={[0, 0, 1.5]} color={color} intensity={0} distance={6} />
 
       <group ref={group}>
-        {/* lice: okvir u boji rijetkosti, pergament, slika */}
+        {/* lice: pergament, slika, natpis rijetkosti i preko svega okvir rijetkosti (isti kao u Albumu) */}
         <mesh>
-          <planeGeometry args={[CW, CH]} />
-          <meshStandardMaterial color={color} roughness={0.5} />
+          <planeGeometry args={[CW * 0.9, CH * 0.92]} />
+          <meshBasicMaterial map={parchment} toneMapped={false} />
         </mesh>
-        <mesh position={[0, 0, 0.004]}>
-          <planeGeometry args={[CW - 0.16, CH - 0.16]} />
-          <meshStandardMaterial color="#F3E2B8" roughness={0.9} />
-        </mesh>
-        <mesh position={[0, 0.18, 0.008]}>
-          <planeGeometry args={[CW - 0.3, CW - 0.3]} />
+        <mesh position={[0, 0.2, 0.004]}>
+          <planeGeometry args={[CW * 0.74, CW * 0.74]} />
           <meshBasicMaterial map={portrait} toneMapped={false} />
         </mesh>
-        <mesh position={[0, -0.72, 0.008]}>
-          <planeGeometry args={[CW - 0.3, 0.3]} />
-          <meshStandardMaterial color={color} roughness={0.6} />
+        {/* natpis na sredini prostora između slike (dno -0.35) i unutrašnje ivice okvira (-0.74) */}
+        <mesh position={[0, -0.535, 0.006]}>
+          <planeGeometry args={[CW * 0.74, CW * 0.74 * (110 / 640)]} />
+          <meshBasicMaterial map={tag} transparent toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0, 0.01]}>
+          <planeGeometry args={[CW, CH]} />
+          <meshBasicMaterial map={frame} transparent toneMapped={false} />
         </mesh>
         {/* poleđina */}
         <mesh rotation={[0, Math.PI, 0]} position={[0, 0, -0.004]}>

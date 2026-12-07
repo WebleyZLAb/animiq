@@ -1,4 +1,4 @@
-// Slike likova (art/likovi → assets/likovi, prozirna pozadina). Lik bez slike (Miško) ostaje emoji.
+// Slike likova (art/likovi → assets/likovi, prozirna pozadina). Lik bez slike ostaje emoji.
 
 import React from 'react';
 import { Image, type ImageStyle, type StyleProp } from 'react-native';
@@ -15,6 +15,7 @@ const IMG = {
   'vaske-tuzan': require('../../assets/likovi/vaske-tuzan.webp'),
   'vaske-atlas': require('../../assets/likovi/vaske-atlas.webp'),
   'vaske-pokazuje': require('../../assets/likovi/vaske-pokazuje.webp'),
+  'vaske-heroj': require('../../assets/likovi/vaske-heroj.webp'),
   'riki-ruke': require('../../assets/likovi/riki-ruke.webp'),
   'riki-moje': require('../../assets/likovi/riki-moje.webp'),
   'riki-ljut': require('../../assets/likovi/riki-ljut.webp'),
@@ -25,6 +26,7 @@ const IMG = {
   'sofija-objasnjava': require('../../assets/likovi/sofija-objasnjava.webp'),
   'pip-zijeva': require('../../assets/likovi/pip-zijeva.webp'),
   'kata-mase': require('../../assets/likovi/kata-mase.webp'),
+  'misko-maline': require('../../assets/likovi/misko-maline.webp'),
 } as const;
 
 export type Pose = keyof typeof IMG;
@@ -35,6 +37,7 @@ const DEFAULT: Partial<Record<Speaker, Pose>> = {
   sofija: 'sofija-objasnjava',
   pip: 'pip-zijeva',
   kata: 'kata-mase',
+  misko: 'misko-maline',
 };
 
 /** Poza koja odgovara replici (grubo, po tonu teksta). */
