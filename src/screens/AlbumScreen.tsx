@@ -138,7 +138,7 @@ export function AlbumScreen({ onBack }: { onBack: () => void }) {
         </Surface>
       </Plank>
 
-      <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+      <Modal visible={!!open} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={() => setOpen(null)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(null)}>
           {open && <CardDetail id={open} status={cards[open]?.status} onClose={() => setOpen(null)} />}
         </Pressable>

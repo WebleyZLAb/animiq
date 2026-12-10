@@ -5,8 +5,9 @@ import React, { useEffect } from 'react';
 import { View, StyleSheet, Image, ImageBackground } from 'react-native';
 import { Text } from '../components/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { useSharedValue, useAnimatedStyle, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 import { colors, fonts } from '../theme';
+import { enter, DUR } from '../theme/motion';
 import { Lik } from '../components/Lik';
 import { Plank, PlankCard, PlankButton, PLANK, plankText } from '../components/Plank';
 import { Surface } from '../components/Surface';
@@ -96,7 +97,7 @@ export function ResultScreen({
 function Star({ on, index, big }: { on: boolean; index: number; big: boolean }) {
   const s = useSharedValue(0);
   useEffect(() => {
-    s.value = withDelay(350 + index * 320, on ? withSequence(withSpring(1.35, { damping: 6 }), withSpring(1)) : withTiming(1, { duration: 200 }));
+    s.value = withDelay(350 + index * 320, withTiming(1, on ? enter(DUR.slow) : { duration: 200 }));
   }, [on, index, s]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }, { rotate: `${(index - 1) * 12}deg` }] }));
   return (
@@ -109,7 +110,7 @@ function Star({ on, index, big }: { on: boolean; index: number; big: boolean }) 
 function Chip({ index, item }: { index: number; item: TokenItem }) {
   const s = useSharedValue(0);
   useEffect(() => {
-    s.value = withDelay(1300 + index * 180, withSpring(1, { damping: 9 }));
+    s.value = withDelay(1300 + index * 180, withTiming(1, enter()));
   }, [index, s]);
   const style = useAnimatedStyle(() => ({ opacity: s.value, transform: [{ scale: 0.6 + 0.4 * s.value }] }));
   return (

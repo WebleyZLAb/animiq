@@ -120,7 +120,7 @@ function GameFrame({ title, icon, sub, help, onExit, children }: { title: string
       </View>
       {children}
       {help ? (
-        <Modal visible={showHelp} transparent animationType="fade" onRequestClose={() => setShowHelp(false)}>
+        <Modal visible={showHelp} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={() => setShowHelp(false)}>
           <Pressable style={styles.helpBackdrop} onPress={() => setShowHelp(false)}>
             <Pressable style={styles.helpWrap}>
               <Plank radius={22}>

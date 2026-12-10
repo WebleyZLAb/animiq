@@ -3,11 +3,12 @@
 
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, withDelay, Easing } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay, Easing } from 'react-native-reanimated';
 import { Text } from './AppText';
 import { Lik } from './Lik';
 import { Surface } from './Surface';
 import { colors, fonts } from '../theme';
+import { enter, DUR } from '../theme/motion';
 import { vibrate } from '../state/settings';
 
 const HOLD_MS = 3600; // koliko Riki stoji prije odlaska (kamera se za to vrijeme diže do vrha mape)
@@ -34,9 +35,9 @@ export function BossIntro({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     dim.value = withTiming(1, { duration: 350 });
-    // jedno iskakanje (mali prebačaj), pa stoji mirno
-    rise.value = withDelay(250, withSpring(1, { damping: 16, stiffness: 160 }));
-    talk.value = withDelay(800, withSpring(1, { damping: 12 }));
+    // izroni i smiri se, bez prebačaja
+    rise.value = withDelay(250, withTiming(1, enter(DUR.slow + 120)));
+    talk.value = withDelay(750, withTiming(1, enter()));
     timers.current = [setTimeout(() => vibrate.tap(), 450), setTimeout(leave, HOLD_MS)];
     return () => timers.current.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps

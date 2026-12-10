@@ -6,8 +6,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Pressable, Image, useWindowDimensions } from 'react-native';
 import Animated, {
-  useSharedValue, useAnimatedStyle, withTiming, withDelay, withSequence, withSpring, Easing,
-  FadeIn, FadeOut, ZoomIn, type SharedValue,
+  useSharedValue, useAnimatedStyle, withTiming, withDelay, withSequence, Easing,
+  FadeIn, FadeOut, type SharedValue,
 } from 'react-native-reanimated';
 import { Text } from './AppText';
 import { PlankButton } from './Plank';
@@ -20,6 +20,7 @@ import { CARDS, STAT_INFO, fmt } from '../game/display';
 import type { RoundResult } from '../engine/duel';
 import type { Pose } from './Lik';
 import { fonts } from '../theme';
+import { popIn, enter, DUR, EASE_OUT } from '../theme/motion';
 import { vibrate } from '../state/settings';
 
 const FRAME_RATIO = 1.38;
@@ -62,7 +63,7 @@ export function ClashOverlay({
 
   useEffect(() => {
     fly.value = withTiming(1, { duration: T_FLY, easing: Easing.in(Easing.quad) });
-    apart.value = withDelay(T_FLY, withSpring(1, { damping: 11, stiffness: 160 }));
+    apart.value = withDelay(T_FLY, withTiming(1, enter(DUR.slow)));
     shake.value = withDelay(T_FLY, withSequence(
       withTiming(-6, { duration: 50 }), withTiming(6, { duration: 50 }), withTiming(-3, { duration: 50 }), withTiming(0, { duration: 50 }),
     ));
@@ -112,7 +113,7 @@ export function ClashOverlay({
       <Pressable style={styles.fill} onPress={() => talk && onNext()}>
         <View style={styles.stage}>
         <View style={styles.top}>
-          <Animated.View entering={ZoomIn.delay(100).springify().damping(12)}>
+          <Animated.View entering={popIn(100)}>
             <Badge kind="traka" height={50}>{info.label}</Badge>
           </Animated.View>
         </View>
@@ -131,9 +132,13 @@ export function ClashOverlay({
 
         <View style={styles.resultSlot}>
           {resolved && (
-            <Animated.View entering={ZoomIn.springify().damping(11)} style={styles.result}>
-              <Badge kind={won === 'player' ? 'pobjeda' : won === 'riki' ? 'poraz' : 'nerijeseno'} height={won === 'player' ? 58 : 50}>{badge}</Badge>
-            </Animated.View>
+            won === 'player' ? (
+              <WinBanner>{badge}</WinBanner>
+            ) : (
+              <Animated.View entering={popIn(0, 0.85, 320)} style={styles.result}>
+                <Badge kind={won === 'riki' ? 'poraz' : 'nerijeseno'} height={50}>{badge}</Badge>
+              </Animated.View>
+            )
           )}
         </View>
         </View>
@@ -209,7 +214,44 @@ function Value({ value, unit, p }: { value: number; unit: string; p: number }) {
   return <Badge kind="pilula" height={38}>{fmt(shown)} {unit}</Badge>;
 }
 
+// Pobjeda: baner uleti iz veće veličine i "lupi" na mjesto (bez springa), iza njega bljesne
+// zlatni sjaj koji se širi i nestane, pa još jedan kratak puls da trenutak legne.
+function WinBanner({ children }: { children: React.ReactNode }) {
+  const land = useSharedValue(0);
+  const burst = useSharedValue(0);
+  const thump = useSharedValue(1);
+  useEffect(() => {
+    land.value = withTiming(1, { duration: 300, easing: Easing.in(Easing.quad) });
+    burst.value = withDelay(260, withTiming(1, { duration: 700, easing: EASE_OUT }));
+    thump.value = withDelay(300, withSequence(
+      withTiming(0.94, { duration: 70, easing: EASE_OUT }),
+      withTiming(1.06, { duration: 150, easing: EASE_OUT }),
+      withTiming(1, { duration: 260, easing: Easing.inOut(Easing.cubic) }),
+    ));
+  }, [land, burst, thump]);
+  const bannerStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, land.value * 2.5),
+    transform: [{ scale: (1.8 - land.value * 0.8) * thump.value }],
+  }));
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: burst.value === 0 ? 0 : 0.85 * (1 - burst.value),
+    transform: [{ scaleX: 0.9 + burst.value * 0.7 }, { scaleY: 0.9 + burst.value * 1.4 }],
+  }));
+  return (
+    <View style={styles.result}>
+      <Animated.View pointerEvents="none" style={[styles.winGlow, glowStyle]} />
+      <Animated.View style={bannerStyle}>
+        <Badge kind="pobjeda" height={58}>{children}</Badge>
+      </Animated.View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  winGlow: {
+    position: 'absolute', top: 0, bottom: 0, left: -10, right: -10, borderRadius: 999,
+    backgroundColor: '#FFE38A', shadowColor: '#FFD34D', shadowOpacity: 1, shadowRadius: 24, elevation: 0,
+  },
   root: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(12,6,0,0.9)' },
   fill: { flex: 1, paddingTop: 40, paddingBottom: 18, paddingHorizontal: 16, maxWidth: 520, width: '100%', alignSelf: 'center' },
   stage: { flex: 1, justifyContent: 'center' },

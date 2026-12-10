@@ -8,9 +8,9 @@ import Animated, {
   withSequence,
   withTiming,
   Easing,
-  withSpring,
 } from 'react-native-reanimated';
 import { colors } from '../theme';
+import { EASE_OUT, EASE_IN_OUT } from '../theme/motion';
 import { Lik, type Pose } from './Lik';
 
 export type VaskeMood = 'idle' | 'happy' | 'sad' | 'surprised';
@@ -40,14 +40,17 @@ export function Vaske({ mood = 'idle', size = 76, still = false }: { mood?: Vask
 
   useEffect(() => {
     if (mood === 'happy') {
-      kick.value = withSequence(withSpring(1.18, { damping: 4 }), withSpring(1));
+      kick.value = withSequence(
+        withTiming(1.1, { duration: 140, easing: EASE_OUT }),
+        withTiming(1, { duration: 220, easing: EASE_IN_OUT }),
+      );
     } else if (mood === 'sad') {
-      kick.value = withSequence(withTiming(0.92, { duration: 120 }), withSpring(1));
+      kick.value = withSequence(withTiming(0.92, { duration: 120 }), withTiming(1, { duration: 220, easing: EASE_IN_OUT }));
     } else if (mood === 'surprised') {
       kick.value = withSequence(
         withTiming(1.1, { duration: 90 }),
         withTiming(0.96, { duration: 90 }),
-        withSpring(1),
+        withTiming(1, { duration: 160, easing: EASE_IN_OUT }),
       );
     }
   }, [mood, kick]);

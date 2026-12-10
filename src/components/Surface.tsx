@@ -5,7 +5,8 @@ import React from 'react';
 import { View, Image, ImageBackground, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 const TEX = {
-  parchment: require('../../assets/ui/tex-pergament.webp'),
+  // Izgorjeli papir: sve izvan izgorjele ivice je providno, pa se ispod vidi samo daska.
+  parchment: require('../../assets/ui/tex-pergament-izgorjeli.webp'),
   parchmentCard: require('../../assets/ui/tex-pergament-kartica.webp'),
   // Bez poderanog ruba — za uske/široke trake (plaketa, tabovi) gdje bi tamni rub pojeo tekst.
   parchmentFlat: require('../../assets/ui/tex-pergament-ravno.webp'),
@@ -14,7 +15,7 @@ const TEX = {
   // Bez poderanih ivica: svijetla sredina, tamnije prema ćoškovima. Rasteže se na oblik (stretch).
   parchmentGlow: require('../../assets/ui/tex-pergament-vinjeta.webp'),
 };
-const STRETCH: Partial<Record<keyof typeof TEX, true>> = { parchmentGlow: true };
+const STRETCH: Partial<Record<keyof typeof TEX, true>> = { parchmentGlow: true, parchment: true };
 
 export function Surface({
   texture = 'parchment',

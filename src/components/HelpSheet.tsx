@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { View, StyleSheet, Pressable, Image, type ImageSourcePropType } from 'react-native';
-import Animated, { FadeIn, FadeOut, SlideInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, SlideInDown } from 'react-native-reanimated';
 import { Text } from './AppText';
 import { colors, fonts } from '../theme';
 import { Plank, PlankButton, PLANK } from './Plank';
@@ -13,11 +13,12 @@ import { withIcons } from './IconText';
 
 export type HelpItem = { icon?: ImageSourcePropType; text: string };
 
-export function HelpSheet({ title, items, onClose }: { title: string; items: HelpItem[]; onClose: () => void }) {
+// `action`: dodatno dugme iznad "Razumijem" (npr. PRIČA na mapi), da ekran ne nosi još jedno dugme.
+export function HelpSheet({ title, items, onClose, action }: { title: string; items: HelpItem[]; onClose: () => void; action?: { label: string; onPress: () => void } }) {
   return (
     <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(150)} style={styles.backdrop}>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-      <Animated.View entering={SlideInDown.springify().damping(16)} style={styles.wrap}>
+      <Animated.View entering={SlideInDown.duration(240).easing(Easing.out(Easing.cubic))} style={styles.wrap}>
         <Plank radius={22}>
           <View style={{ padding: PLANK.inset }}>
             <Surface texture="parchmentGlow" style={styles.sheet}>
@@ -28,6 +29,7 @@ export function HelpSheet({ title, items, onClose }: { title: string; items: Hel
                   <Text style={styles.text}>{withIcons(it.text)}</Text>
                 </View>
               ))}
+              {action && <PlankButton label={action.label} onPress={action.onPress} small />}
               <PlankButton label="Razumijem" fill="parchment" labelColor={colors.plaque} onPress={onClose} small />
             </Surface>
           </View>

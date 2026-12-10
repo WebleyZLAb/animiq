@@ -31,9 +31,8 @@ const STEP_CHEST: Record<DailyStep, ChestKind> = { ulaz: 'drvena', skrinja: 'sre
 // Kamen u sredini rijeke na pozadini home-bg (688×1024): gdje mu je vrh, u dijelovima slike.
 // Vaske stoji na njemu na svakoj veličini ekrana (pozadina je "cover", pa se računa isto kao ona).
 const BG = { w: 688, h: 1024 };
-const ROCK = { x: 0.49, y: 0.685 };
-const VASKE_SIZE = 150; // širina; visina slike je 1.25×
-const FEET_PAD = 10; // prozirni rub ispod stopala na slici lika
+const ROCK = { x: 0.49, y: 0.69 }; // sredina gornje ravni kamena
+const VASKE_SIZE = 150; // širina; visina slike je 1.25× (stopala su na samom dnu slike)
 const BUBBLE_MS = 3000; // balon se skloni poslije 3 s
 
 export function HomeScreen({
@@ -63,7 +62,7 @@ export function HomeScreen({
     const items: TokenItem[] = [{ n: p.shells, icon: 'skoljka' }];
     if (p.fish) items.push({ n: p.fish, icon: 'ribica' });
     if (p.pearls) items.push({ n: p.pearls, icon: 'biser' });
-    setReward({ kind: STEP_CHEST[step], title: 'Škrinja je otvorena!', items, cards: p.card ? [p.card] : [] });
+    setReward({ kind: STEP_CHEST[step], title: 'Tvoja nagrada je…', items, cards: p.card ? [p.card] : [] });
   };
   const levels = useGame((s) => s.levels);
   const reset = useGame((s) => s.reset);
@@ -71,19 +70,30 @@ export function HomeScreen({
   const done = ALL_LEVELS.filter((id) => id in levels).length;
   const saved = BOSS.id in levels;
   const first = done === 0;
-  const { width: winW, height: winH } = useWindowDimensions();
+  const win = useWindowDimensions();
+  // Stvarna veličina pozadine: na Androidu visina prozora nije ista kao visina ekrana na kojem se
+  // crta pozadina, pa bi Vaske stajao na zadnjoj ivici kamena umjesto na sredini.
+  const [bgSize, setBgSize] = React.useState<{ w: number; h: number } | null>(null);
+  const winW = bgSize?.w ?? win.width;
+  const winH = bgSize?.h ?? win.height;
   const bgScale = Math.max(winW / BG.w, winH / BG.h);
   const rockX = ROCK.x * BG.w * bgScale - (BG.w * bgScale - winW) / 2;
   const rockY = ROCK.y * BG.h * bgScale - (BG.h * bgScale - winH) / 2;
   const vaskeH = VASKE_SIZE * 1.25;
-  const vaskeTop = rockY - vaskeH + FEET_PAD;
+  const vaskeTop = rockY - vaskeH;
   const bubbleW = Math.min(200, winW * 0.52);
   // balon između bedževa lijevo i Rikija desno
   const bubbleLeft = Math.max(84, Math.min(rockX - bubbleW / 2 + 20, winW - bubbleW - 88));
   const logoW = Math.min(280, Math.min(winW, 520) * 0.58);
 
   return (
-    <ImageBackground source={UI.homeBg} style={styles.bg} imageStyle={styles.bgImage} resizeMode="cover">
+    <ImageBackground
+      source={UI.homeBg}
+      style={styles.bg}
+      imageStyle={styles.bgImage}
+      resizeMode="cover"
+      onLayout={(e) => setBgSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <TopHud onSettings={onSettings} onProfile={onProfile} />
 
@@ -217,7 +227,6 @@ function PlankTile({ children }: { children: React.ReactNode }) {
   return <Surface texture="parchmentCardFlat" style={styles.tile}>{children}</Surface>;
 }
 
-const outline = { textShadowColor: 'rgba(60,30,0,0.75)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 };
 
 const styles = StyleSheet.create({
   bg: { flex: 1, backgroundColor: '#2C8FA6' },
@@ -248,5 +257,5 @@ const styles = StyleSheet.create({
   tile: { alignItems: 'center', paddingVertical: 4, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)' },
   navIcon: { width: 42, height: 42, resizeMode: 'contain' },
   lock: { position: 'absolute', top: 2, right: 6, width: 16, height: 16, resizeMode: 'contain' },
-  navLabel: { fontFamily: fonts.displayBold, fontSize: 11, letterSpacing: -0.2, color: colors.plaque, ...outline, textShadowColor: 'transparent' },
+  navLabel: { fontFamily: fonts.displayBold, fontSize: 11, letterSpacing: -0.2, color: colors.plaque },
 });

@@ -4,6 +4,7 @@
 import React, { Suspense, useState } from 'react';
 import { Modal, View, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { popIn, EASE_OUT } from '../../theme/motion';
 import { Text } from '../AppText';
 import { PlankCard, PlankButton, PLANK } from '../Plank';
 import { TokenButton, type TokenItem } from '../Token';
@@ -26,7 +27,7 @@ export type Reward = {
 
 export function RewardFlow({ reward, onDone }: { reward: Reward | null; onDone: () => void }) {
   return (
-    <Modal visible={!!reward} transparent animationType="fade" onRequestClose={() => {}}>
+    <Modal visible={!!reward} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={() => {}}>
       {reward && <Flow reward={reward} onDone={onDone} />}
     </Modal>
   );
@@ -111,10 +112,13 @@ function Stage({
       </View>
       <View style={styles.panelSlot}>
         {ready && (
-          <Animated.View entering={FadeInDown.duration(350)} style={styles.panel}>
+          <Animated.View entering={FadeInDown.duration(320).easing(EASE_OUT)} style={styles.panel}>
             <PlankCard innerStyle={styles.inner}>
               {panel}
-              {action ?? <PlankButton label={button ?? 'DALJE'} shine onPress={() => onNext?.()} />}
+              {/* dugme stiže poslije daske i teksta, da trenutak "tvoja nagrada je..." stigne da se pročita */}
+              <Animated.View entering={popIn(ACTION_DELAY, 0.7, 320)}>
+                {action ?? <PlankButton label={button ?? 'DALJE'} shine onPress={() => onNext?.()} />}
+              </Animated.View>
             </PlankCard>
           </Animated.View>
         )}
@@ -122,6 +126,9 @@ function Stage({
     </>
   );
 }
+
+// koliko poslije daske izađe dugme sa nagradom (ms)
+const ACTION_DELAY = 650;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(12,6,0,0.88)', justifyContent: 'center', alignItems: 'center', padding: 20 },

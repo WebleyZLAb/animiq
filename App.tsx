@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View, StyleSheet, ImageBackground, Image } from 'react-native';
 import { Lik } from './src/components/Lik';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useFonts, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
+import { CloudTransition, type CloudsHandle } from './src/components/CloudTransition';
+import { useFonts } from '@expo-google-fonts/fredoka';
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
 import { colors } from './src/theme';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -54,10 +55,15 @@ type Screen =
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold,
+    // Fredoka dopunjena slovima Č Ć Đ č ć đ (originalna ih nema) — tools/patch-fredoka.py
+    Fredoka_500Medium: require('./assets/fonts/Fredoka_500Medium.ttf'),
+    Fredoka_600SemiBold: require('./assets/fonts/Fredoka_600SemiBold.ttf'),
+    Fredoka_700Bold: require('./assets/fonts/Fredoka_700Bold.ttf'),
     Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black,
   });
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  // oblaci preko ekrana pri ulasku u Avanturu i povratku na mapu
+  const clouds = useRef<CloudsHandle>(null);
   // 3D otvaranje škrinje (i otkrivanje karata) preko ekrana; `then` ide kad se zatvori
   // novi nivo čeka ekran rezultata (kod šefa se prvo vidi strip), pa tek tada iskoči medalja
   const [levelUp, setLevelUp] = useState<LevelUp>(null);
@@ -126,7 +132,14 @@ export default function App() {
     setScreen({ name: 'level', level, key: Date.now() });
   };
 
-  const toMap = (message?: string) => setScreen({ name: 'map', message });
+  // Na mapu se dolazi kroz oblake (osim kad smo već na njoj, npr. poruka poslije škrinje).
+  const toMap = (message?: string) => {
+    const next: Screen = { name: 'map', message };
+    if (screen.name === 'map' || !clouds.current) setScreen(next);
+    else clouds.current.cover(() => setScreen(next), { waitReady: true });
+  };
+  // sa mape nazad na početni ekran, isto kroz oblake
+  const toHome = () => (clouds.current ? clouds.current.cover(() => setScreen({ name: 'home' })) : setScreen({ name: 'home' }));
 
   const owned = Object.entries(game.cards)
     .filter(([, c]) => c.status === 'imam')
@@ -221,7 +234,7 @@ export default function App() {
         onJustDoneSeen={() => setJustDone(null)}
         justOpened={justOpened}
         onJustOpenedSeen={() => setJustOpened(null)}
-        onBack={() => setScreen({ name: 'home' })}
+        onBack={toHome}
         onPlay={play}
         onChest={(ep) => {
           const r = game.openEpisodeChest(ep.id, ep.rewardAnimal, ep.habitatGift, ep.pipHints);
@@ -374,7 +387,7 @@ export default function App() {
     const next = screen.then;
     // Razgovor kreće tek kad igrač upiše ime; do tada samo zamućena pozadina i unos imena.
     content = game.nickname ? (
-      <ComicScreen title={screen.title} lines={screen.lines} bg={MAP_BG[screen.bg ?? 0]} doneLabel="Dalje" onDone={() => setScreen(next)} />
+      <ComicScreen title={screen.title} lines={screen.lines} bg={MAP_BG[screen.bg ?? 0]} doneLabel="Dalje" onDone={() => (next.name === 'map' ? toMap(next.message) : setScreen(next))} />
     ) : (
       <View style={{ flex: 1 }}>
         <ImageBackground source={MAP_BG[screen.bg ?? 0]} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={10} />
@@ -428,6 +441,7 @@ export default function App() {
           {levelUp && (screen.name === 'result' || screen.name === 'playResult') ? (
             <LevelUpOverlay up={levelUp} onDone={() => setLevelUp(null)} />
           ) : null}
+          <CloudTransition ref={clouds} />
           <StatusBar style="dark" />
         </Animated.View>
       </View>

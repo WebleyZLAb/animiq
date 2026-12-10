@@ -18,13 +18,18 @@ export const PLANK = {
   text: '#FFF3DC',
 };
 
-// Svijetli tekst sa tamnim obrubom — čitljiv na dasci.
+// Svijetli tekst na dasci, bez sjenke: na telefonu je sjenka mutila slova.
 export const plankText: TextStyle = {
   color: PLANK.text,
-  textShadowColor: 'rgba(40,18,0,0.9)',
-  textShadowOffset: { width: 0, height: 2 },
-  textShadowRadius: 2,
 };
+
+// Daska se rasteže na visinu svog okvira samo kad joj pozivalac zada visinu (flex, height...).
+// Bez toga flexGrow na telefonu (Yoga) raširi dasku do visine roditelja (npr. apsolutno postavljene
+// kolone), dok na webu (CSS) ne radi ništa — zato je krug "Dnevne nagrade" bio razvučen nadolje.
+function fillsHeight(style: StyleProp<ViewStyle>) {
+  const f = StyleSheet.flatten(style) ?? {};
+  return f.flex != null || f.flexGrow != null || f.height != null || f.maxHeight != null || f.minHeight != null || f.aspectRatio != null;
+}
 
 /** Samo daska (bez pergamenta) — za dugmad, tablice, pločice. */
 export function Plank({
@@ -40,7 +45,7 @@ export function Plank({
 }) {
   return (
     <View style={[styles.shadow, { borderRadius: radius }, style]}>
-      <Surface texture="wood" style={[styles.wood, { borderRadius: radius }, edge ? { borderColor: edge, borderWidth: 3 } : null]}>
+      <Surface texture="wood" style={[styles.wood, fillsHeight(style) && styles.fill, { borderRadius: radius }, edge ? { borderColor: edge, borderWidth: 3 } : null]}>
         {children}
       </Surface>
     </View>
@@ -64,7 +69,7 @@ export function PlankCard({
 }) {
   return (
     <Plank style={style} radius={radius} edge={edge}>
-      <View style={{ flexGrow: 1, padding: PLANK.inset }}>
+      <View style={[{ padding: PLANK.inset }, fillsHeight(style) && styles.fill]}>
         <Surface texture="parchmentFlat" style={[styles.parchment, { borderRadius: radius - 6 }, innerStyle]}>
           {children}
         </Surface>
@@ -214,7 +219,8 @@ const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 4,
   },
-  wood: { flexGrow: 1, borderWidth: 2.5, borderColor: PLANK.edge },
+  wood: { borderWidth: 2.5, borderColor: PLANK.edge },
+  fill: { flexGrow: 1 },
   parchment: { borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)' },
   btnInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 18 },
   btnParchment: { borderRadius: 12, borderWidth: 2, borderColor: 'rgba(74,42,16,0.6)' },

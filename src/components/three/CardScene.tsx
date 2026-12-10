@@ -6,8 +6,7 @@ import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { texSrc } from './Canvas3D';
-import { PORTRAIT_IMG } from '../Portret';
-import { CARD_BACK, CARD_FRAME } from '../ui';
+import { PORTRAIT_TEX, CARD_BACK_TEX, CARD_FRAME_TEX, RARITY_TAG_TEX, PARCHMENT_TEX } from './textures';
 import { useSettings } from '../../state/settings';
 import { CARDS, RARITY_COLOR } from '../../game/display';
 
@@ -20,14 +19,8 @@ const CW = 1.48; // širina karte (odnos kao poleđina, 0.74)
 const CH = 2.0;
 const SPARKS = 40;
 
-// natpis rijetkosti na karti (slika, jer 3D nema tekst): latinica i ćirilica, prati podešeno pismo
-const RARITY_TAG = {
-  obicna: { lat: require('../../../assets/ui/rijetkost/obicna-lat.webp'), cyr: require('../../../assets/ui/rijetkost/obicna-cyr.webp') },
-  rijetka: { lat: require('../../../assets/ui/rijetkost/rijetka-lat.webp'), cyr: require('../../../assets/ui/rijetkost/rijetka-cyr.webp') },
-  epska: { lat: require('../../../assets/ui/rijetkost/epska-lat.webp'), cyr: require('../../../assets/ui/rijetkost/epska-cyr.webp') },
-  legendarna: { lat: require('../../../assets/ui/rijetkost/legendarna-lat.webp'), cyr: require('../../../assets/ui/rijetkost/legendarna-cyr.webp') },
-};
-const PARCHMENT = require('../../../assets/ui/tex-pergament-ravno.webp');
+// Slike za 3D su PNG/JPG kopije (textures.ts), jer expo-gl na telefonu ne čita WebP. Natpis rijetkosti je
+// slika (3D nema tekst), latinica i ćirilica, prati podešeno pismo.
 
 // stalni "slučajni" brojevi (render mora biti čist, bez Math.random)
 const rnd = (n: number) => {
@@ -49,11 +42,11 @@ export function CardScene({ id, onRevealed }: { id: string; onRevealed?: () => v
   const legendary = rarity === 'legendarna';
   const pismo = useSettings((st) => st.pismo);
   const [portrait, back, frame, tag, parchment] = useLoader(THREE.TextureLoader, [
-    texSrc(PORTRAIT_IMG[id]),
-    texSrc(CARD_BACK[rarity]),
-    texSrc(CARD_FRAME[rarity]),
-    texSrc(RARITY_TAG[rarity][pismo === 'cyr' ? 'cyr' : 'lat']),
-    texSrc(PARCHMENT),
+    texSrc(PORTRAIT_TEX[id]),
+    texSrc(CARD_BACK_TEX[rarity]),
+    texSrc(CARD_FRAME_TEX[rarity]),
+    texSrc(RARITY_TAG_TEX[rarity][pismo === 'cyr' ? 'cyr' : 'lat']),
+    texSrc(PARCHMENT_TEX),
   ]);
 
   const group = useRef<THREE.Group>(null);

@@ -68,7 +68,9 @@ function Clip({ index, playing, leaving, onEnd }: { index: number; playing: bool
   const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, style]} pointerEvents="none">
-      <VideoView player={player} style={styles.video} contentFit="cover" nativeControls={false} playsInline />
+      {/* textureView: na Androidu se SurfaceView crta mimo redoslijeda slojeva, pa je sljedeći (pauzirani)
+          klip bio preko trenutnog — slika je stajala, a titlovi kasnili jednu scenu. */}
+      <VideoView player={player} style={styles.video} contentFit="cover" nativeControls={false} playsInline surfaceType="textureView" />
     </Animated.View>
   );
 }

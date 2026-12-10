@@ -10,6 +10,7 @@ import { TopHud } from '../components/TopHud';
 import { Plank, PlankCard, PlankTitle, PLANK, plankText } from '../components/Plank';
 import { Surface } from '../components/Surface';
 import { Portret } from '../components/Portret';
+import { AvatarFrame } from '../components/AvatarFrame';
 import { withIcons } from '../components/IconText';
 import { UI } from '../components/ui';
 import { colors, fonts } from '../theme';
@@ -53,11 +54,7 @@ export function PlayerScreen({ onBack }: { onBack: () => void }) {
           <Plank radius={18}>
             <View style={{ padding: PLANK.inset }}>
               <Surface texture="parchment" style={styles.hero}>
-                <Plank radius={64} edge={frame.edge} style={styles.avatarRing}>
-                  <View style={styles.avatarPad}>
-                    <Portret id={avatar} size={112} radius={56} />
-                  </View>
-                </Plank>
+                <AvatarFrame avatar={avatar} frame={frame.id} size={180} style={styles.avatarRing} />
                 <Text style={styles.name} numberOfLines={1}>{nickname || 'Istraživač'}</Text>
                 <Plank radius={10}>
                   <Text style={styles.levelTag}>NIVO {lvl.level}</Text>
@@ -127,11 +124,7 @@ export function PlayerScreen({ onBack }: { onBack: () => void }) {
                     }}
                     style={[styles.pick, locked && styles.locked]}
                   >
-                    <Plank radius={34} edge={f.edge} style={[styles.pickRing, on && styles.frameOn]}>
-                      <View style={styles.pickPad}>
-                        <Portret id={avatar} size={56} radius={28} />
-                      </View>
-                    </Plank>
+                    <AvatarFrame avatar={avatar} frame={f.id} size={76} style={on && styles.frameOn} />
                     <Text style={[styles.pickLabel, on && styles.pickOn]} numberOfLines={1}>
                       {locked ? `Nivo ${f.level}` : f.name}
                     </Text>
@@ -163,8 +156,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   list: { padding: 14, gap: 14, paddingBottom: 30 },
   hero: { alignItems: 'center', paddingTop: 22, paddingBottom: 18, paddingHorizontal: 16, gap: 8 },
-  avatarRing: { marginBottom: 2 },
-  avatarPad: { padding: 6 },
+  avatarRing: { marginVertical: -14 },
   name: { fontFamily: fonts.displayBold, fontSize: 26, color: PLANK.edge },
   levelTag: { fontFamily: fonts.displayBold, fontSize: 15, letterSpacing: 1, paddingHorizontal: 14, paddingVertical: 4, ...plankText },
   xpTrack: { alignSelf: 'stretch', marginHorizontal: 18, height: 12, borderRadius: 6, backgroundColor: 'rgba(74,42,16,0.25)', borderWidth: 1.5, borderColor: 'rgba(74,42,16,0.55)', overflow: 'hidden', marginTop: 4 },
@@ -177,7 +169,7 @@ const styles = StyleSheet.create({
   inner: { padding: 14, gap: 10 },
   title: { fontFamily: fonts.displayBold, fontSize: 20, color: PLANK.edge },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pick: { width: 64, alignItems: 'center', gap: 4 },
+  pick: { width: 76, alignItems: 'center', gap: 0 },
   pickRing: {},
   pickPad: { padding: 4 },
   frameOn: { transform: [{ scale: 1.08 }] },

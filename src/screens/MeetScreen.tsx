@@ -8,11 +8,12 @@ import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Pressable, Image } from 'react-native';
 import Animated, {
   useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay, Easing,
-  FadeIn, FadeInDown, FadeOutUp, FlipInXDown, FlipOutXUp, SlideInLeft, ZoomIn, ZoomOut,
+  FadeIn, FadeInDown, FadeOutUp, FlipInXDown, FlipOutXUp, ZoomOut,
 } from 'react-native-reanimated';
 import { vibrate } from '../state/settings';
 import { Text } from '../components/AppText';
 import { colors, fonts, radii } from '../theme';
+import { popIn, SlideInLeftSoft, DUR } from '../theme/motion';
 import { CARDS, EMOJI, RARITY_COLOR, RARITY_LABEL, BANK } from '../game/display';
 import { fromBank } from '../engine/questions';
 import { ChunkyButton } from '../components/ChunkyButton';
@@ -98,7 +99,7 @@ export function MeetScreen({
             {showIntro && intro ? (
               <SpeakerBubble line={intro} />
             ) : asking ? (
-              <Animated.View key="pitanje" entering={SlideInLeft.springify().damping(14)} style={{ flex: 1, flexDirection: 'row' }}>
+              <Animated.View key="pitanje" entering={SlideInLeftSoft} style={{ flex: 1, flexDirection: 'row' }}>
                 <SpeakerBubble line={{ who: 'vaske', text: vaskeSays }} pose={vaskePose} size={110} lift={0.5} />
               </Animated.View>
             ) : (
@@ -175,7 +176,7 @@ function FactDots({ count, at }: { count: number; at: number }) {
     <View style={styles.dots}>
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={styles.dot}>
-          {i <= at && <Animated.View entering={ZoomIn.springify().damping(10)} style={styles.dotFill} />}
+          {i <= at && <Animated.View entering={popIn(0, 0.4, DUR.fast)} style={styles.dotFill} />}
         </View>
       ))}
     </View>
@@ -220,7 +221,7 @@ function GiftBox({ gifts, onOpen, onDone }: { gifts: Gift[]; onOpen: () => void;
   return (
     <Animated.View exiting={ZoomOut.duration(300)} style={styles.giftWrap}>
       {shown >= 0 && shown < gifts.length && (
-        <Animated.View key={shown} entering={ZoomIn.springify().damping(12)} exiting={FadeOutUp.duration(350)} style={styles.giftPop}>
+        <Animated.View key={shown} entering={popIn()} exiting={FadeOutUp.duration(350)} style={styles.giftPop}>
           <Plank radius={14}>
             <View style={styles.giftPopInner}>
               {gifts[shown].icon}

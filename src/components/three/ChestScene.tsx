@@ -7,6 +7,7 @@ import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { texSrc } from './Canvas3D';
+import { CHEST_TEX } from './textures';
 
 export type ChestKind = 'drvena' | 'srebrna' | 'zlatna';
 
@@ -68,7 +69,7 @@ function Sprite({ tex, k, mat }: { tex: THREE.Texture; k: string; mat: React.Ref
 }
 
 export function ChestScene({ kind, onOpened }: { kind: ChestKind; onOpened?: () => void }) {
-  const [closedTex, openTex] = useLoader(THREE.TextureLoader, [texSrc(CHEST_IMG[kind].zatvorena), texSrc(CHEST_IMG[kind].otvorena)]);
+  const [closedTex, openTex] = useLoader(THREE.TextureLoader, [texSrc(CHEST_TEX[kind].zatvorena), texSrc(CHEST_TEX[kind].otvorena)]);
   const chest = useRef<THREE.Group>(null);
   const closed = useRef<THREE.MeshBasicMaterial>(null);
   const open = useRef<THREE.MeshBasicMaterial>(null);
